@@ -308,6 +308,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <div class="ctl" style="margin:0"><label class="f">Paper<select id="gpz"><option value="a3">A3 – multi-sheet</option><option value="a4">A4 – multi-sheet</option><option value="fit">A3 – one-sheet overview</option></select></label>
 <label class="f">Activities<select id="gpc"><option value="all">All activities</option><option value="crit">Critical path only</option></select></label>
 <label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:18px"><input type="checkbox" id="gpp" checked style="width:20px;height:20px;accent-color:var(--ok)"> Show progress</label>
+<label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:18px"><input type="checkbox" id="gpl" style="width:20px;height:20px;accent-color:var(--ok)"> Show links</label>
 <button class="btn pri" id="gpdf" type="button" style="margin-top:18px">Download Gantt PDF for printing</button></div>
 <span id="gpst" class="status" role="status"></span></div>
 </div>
@@ -730,11 +731,11 @@ function drawMS(){const R=cmsEval(ST,FC&&FC.F);const atRisk=R.filter(r=>r.cls===
 // ================= GANTT =================
 const gt=$('gt');let gmode='all',glinks=true;
 // dependency connectors: elbow lines from predecessor to successor (FS end→start, SS start→start, FF end→end)
-function ganttLinks(rows,x,TP,RH){const pos={};rows.forEach((r,i)=>{const n=r.s?r.s:(r.g?null:r);if(n&&n.id!=null)pos[n.id]={i,n,sum:!!r.s}});
- const CR=css('--crit'),GR='#8a8f98';let s=`<defs><marker id="lka" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${GR}"/></marker><marker id="lkc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${CR}"/></marker></defs><g class="glinks" fill="none" stroke-width="1.3" stroke-linejoin="round">`;
- const mid=o=>TP+o.i*RH+(o.sum?12:!o.n.dur?10:6.5);
+function ganttLinks(rows,x,TP,RH,o2={}){const sfx=o2.sfx||'',sw=o2.sw||1.3;const pos={};rows.forEach((r,i)=>{const n=r.s?r.s:(r.g?null:r);if(n&&n.id!=null)pos[n.id]={i,n,sum:!!r.s}});
+ const CR=o2.crit||css('--crit'),GR=o2.grey||'#8a8f98';let s=`<defs><marker id="lka${sfx}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${GR}"/></marker><marker id="lkc${sfx}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${CR}"/></marker></defs><g class="glinks" fill="none" stroke-width="${sw}" stroke-linejoin="round">`;
+ const mid=o2.mid?(o=>TP+o.i*RH+o2.mid(o)):(o=>TP+o.i*RH+(o.sum?12:!o.n.dur?10:6.5));
  Object.values(pos).forEach(o=>{if(o.sum)return;const a=o.n;(a.own||a.preds||[]).forEach(p=>{const P=pos[p[0]];if(!P)return;const pn=P.n,t=p[1];
-  const crit=a.crit&&pn.crit,col=crit?CR:GR,mk=crit?'lkc':'lka';const y1=mid(P),y2=mid(o);if(Math.abs(P.i-o.i)<1)return;
+  const crit=a.crit&&pn.crit,col=crit?CR:GR,mk=(crit?'lkc':'lka')+sfx;const y1=mid(P),y2=mid(o);if(Math.abs(P.i-o.i)<1)return;
   const dn=y2>y1?1:-1,ym=y2-dn*(RH/2);let d;
   if(t==='SS'){const xs=x(pn.es),xt=x(a.es),xl=Math.min(xs,xt)-8;d=`M${xs},${y1} H${xl} V${y2} H${xt-1}`}
   else if(t==='FF'){const xs=x(pn.ef),xt=x(a.ef),xr=Math.max(xs,xt)+8;d=`M${xs},${y1} H${xr} V${y2} H${xt+1}`}
@@ -1562,7 +1563,7 @@ function ganttSheets(o){const FP=forecast(o.n,o.st,fcMode),F='Arial,Helvetica,sa
  const rows=treeRows(a=>!(o.crit&&!a.crit));
  // legend items
  const L=[['rect','#c8371e','Critical activity (zero float)'],['rect','#4a4f57','Civil – non-critical'],['rect',ELEC,'Electrical / HVAC / fire / AV'],['float','#cbc5bb','Total float'],['sum','#141414','Work package summary'],['ms','#141414','Milestone'],['band','#e8f0f6','Monsoon (Jun–Sep)']];if(o.prog){L[0][2]='Baseline – critical';L[1][2]='Baseline – civil';L[2][2]='Baseline – electrical';L.push(['act','#1f7a4f','Actual % complete']);L.push(['fcok','#d8efe2','Remaining – on time']);L.push(['fclate','#f6d3ca','Remaining – late']);L.push(['line','#c8371e','Data date'])}
- const legRows=Math.ceil(L.length/LC),FH=18+Math.max(legRows*30+50+58,110)+14+60+6;
+ const legRows=Math.ceil(L.length/LC),FH=18+Math.max(legRows*30+34,104+18+3*16)+14+60+6;
  const hy=12+TB+6+MS,bodyY=hy+HH;
  // pagination
  let pages=[];
@@ -1593,6 +1594,7 @@ function ganttSheets(o){const FP=forecast(o.n,o.st,fcMode),F='Arial,Helvetica,sa
   for(let d=0;d<TT;d+=7){s+=`<line x1="${x(d)}" x2="${x(d)}" y1="${hy+34}" y2="${hy+HH}" stroke="#bfb8ac"/>`;if(d%(mode==='a4'?28:14)===0)s+=t(x(d)+3,hy+47,'W'+(d/7+1),{s:10,c:'#8c857a'})}
   s+=`<line x1="12" x2="${W-12}" y1="${bodyY}" y2="${bodyY}" stroke="#141414" stroke-width="2"/><line x1="${LW-8}" x2="${LW-8}" y1="${hy}" y2="${bodyEnd}" stroke="#141414" stroke-width="1.5"/>`;
   // ---- rows of this sheet
+  if(o.links)s+=ganttLinks(PR,x,bodyY,RH,{sfx:'p'+pi,sw:1.8,crit:'#c8371e',grey:'#7d828b',mid:q=>q.sum?RH/2:!q.n.dur?RH/2:o.prog?6.5:RH/2});
  PR.forEach((r,i)=>{const y=bodyY+i*RH,cy=y+RH/2+5;
   if(r.s){const S=r.s,gc=S.crit?'#c8371e':isE(S)?ELEC:'#141414',fc=o.prog?(()=>{let e=-1;S.leaves.forEach(id=>{const f=FP.F[id];if(f)e=Math.max(e,f.e)});return e})():-1;
    s+=`<rect x="13" y="${y}" width="${W-26}" height="${RH}" fill="#faf8f4"/>`+t(colX[0],cy,lbl(S.id),{s:13,b:true,c:gc})+t(colX[1]+r.depth*16,cy,'▾ '+trunc(S.name,NS-r.depth*3),{s:13,b:true,c:gc})+t(colX[2],cy,S.dur+'d',{s:13,b:true})+t(colX[3],cy,fmt(S.start),{s:13,b:true})+t(colX[4],cy,fmt(S.finish),{s:13,b:true})+t(colX[5],cy,S.tf?S.tf+'d':'0',{s:13,b:true,c:S.tf?'#141414':'#c8371e'})+(o.prog?t(colX[6],cy,Math.round(sumPct(S,st))+'%',{s:13,b:true}):'');
@@ -1616,7 +1618,7 @@ function ganttSheets(o){const FP=forecast(o.n,o.st,fcMode),F='Arial,Helvetica,sa
   const bodyEndF=PR==='SCURVE'||mode!=='fit'?H-12-FH:bodyY+PR.length*RH;const fy=bodyEndF+18;s+=`<line x1="12" x2="${W-12}" y1="${bodyEndF}" y2="${bodyEndF}" stroke="#141414" stroke-width="2"/>`;
  const L=[['rect','#c8371e','Critical activity (zero float)'],['rect','#4a4f57','Civil – non-critical'],['rect',ELEC,'Electrical / HVAC / fire / AV'],['float','#cbc5bb','Total float'],['sum','#141414','Work package summary'],['ms','#141414','Milestone'],['band','#e8f0f6','Monsoon (Jun–Sep)']];if(o.prog){L[0][2]='Baseline – critical';L[1][2]='Baseline – civil';L[2][2]='Baseline – electrical';L.push(['act','#1f7a4f','Actual % complete']);L.push(['fcok','#d8efe2','Remaining – on time']);L.push(['fclate','#f6d3ca','Remaining – late']);L.push(['line','#c8371e','Data date'])}
  L.forEach((l,i)=>{const lx=36+(i%LC)*LCW,ly=fy+18+Math.floor(i/LC)*30;s+=l[0]==='rect'?`<rect x="${lx}" y="${ly-12}" width="40" height="14" fill="${l[1]}"/>`:l[0]==='float'?`<rect x="${lx}" y="${ly-7}" width="40" height="4" fill="${l[1]}"/>`:l[0]==='sum'?`<path d="M${lx},${ly-12} H${lx+40} v12 l-6,-6 H${lx+6} l-6,6z" fill="#141414"/>`:l[0]==='ms'?`<path d="M${lx+20},${ly-14} l8,8 l-8,8 l-8,-8z" fill="#141414"/>`:l[0]==='band'?`<rect x="${lx}" y="${ly-12}" width="40" height="14" fill="${l[1]}" stroke="#cfcac2"/>`:l[0]==='act'?`<rect x="${lx}" y="${ly-12}" width="40" height="14" fill="${l[1]}"/>`:l[0]==='fcok'||l[0]==='fclate'?`<rect x="${lx}" y="${ly-12}" width="40" height="14" fill="${l[1]}" stroke="${l[0]==='fclate'?'#c8371e':'#1f7a4f'}" stroke-dasharray="5 3"/>`:`<line x1="${lx}" x2="${lx+40}" y1="${ly-5}" y2="${ly-5}" stroke="${l[1]}" stroke-width="2" stroke-dasharray="8 5"/>`;s+=t(lx+52,ly,l[2],{s:13})});
-  s+=t(36,fy+18+legRows*30+6,'Durations in calendar days (7-day site calendar). Dates inclusive. Logic: FS/SS/FF links with lags per the activity register.',{s:11.5,c:'#5f5b55'})+t(36,fy+18+legRows*30+24,'Electrical scope includes HVAC (VRV), fire fighting & alarm, CCTV, DG, UPS, sound and stage systems.',{s:11.5,c:'#5f5b55'})+QNOTES.map((q,i)=>t(i?50:36,fy+18+legRows*30+48+i*17,q,{s:11.5,b:i===0,c:i?'#3d3a36':'#141414'})).join('');
+  s+=t(36,fy+18+legRows*30+6,'Durations in calendar days (7-day site calendar). Dates inclusive. Logic: FS/SS/FF links with lags per the activity register.',{s:11.5,c:'#5f5b55'})+t(36,fy+18+legRows*30+24,'Electrical scope includes HVAC (VRV), fire fighting & alarm, CCTV, DG, UPS, sound and stage systems.',{s:11.5,c:'#5f5b55'});{const nx=W-24-3*(sigW+8),ns=mode==='a4'?10.5:11.5;s+=QNOTES.map((q,i)=>t(i?nx+12:nx,fy+104+22+i*16,q,{s:ns,b:i===0,c:i?'#3d3a36':'#141414'})).join('')}
   const sig=[['Prepared by',o.prep||''],['Checked by',''],['Approved by (Engineer-in-Charge, CPWD)','']];sig.forEach((g,i)=>{const bx=W-24-(3-i)*(sigW+8);s+=`<rect x="${bx}" y="${fy}" width="${sigW}" height="104" fill="none" stroke="#141414"/>`+t(bx+12,fy+22,mode==='a4'&&i===2?'Approved by (EIC, CPWD)':g[0],{s:12,c:'#5f5b55'})+t(bx+12,fy+70,g[1],{s:15,b:true})+`<line x1="${bx+12}" x2="${bx+sigW-12}" y1="${fy+80}" y2="${fy+80}" stroke="#cfcac2"/>`+t(bx+12,fy+97,'Signature & date',{s:11,c:'#8c857a'})});
   {const by0=H-12-60;s+=`<rect x="13" y="${by0}" width="${W-26}" height="59" fill="#fff4ea"/><line x1="12" x2="${W-12}" y1="${by0}" y2="${by0}" stroke="#e8743b" stroke-width="2"/><image href="${LOGOURI}" x="30" y="${by0+8}" width="44" height="44"/>`+t(86,by0+28,BR.name,{s:20,b:true,c:'#c2410c'})+t(86,by0+48,BR.by+' · Project controls software',{s:13,c:'#5f5b55'})+t(W/2,by0+30,`Sheet ${pi+1} of ${pages.length}`,{s:15,b:true,c:'#141414',a:'middle'})+t(W/2,by0+48,pi<pages.length-1?`Continued on sheet ${pi+2} →`:'End of programme',{s:12,c:'#8c857a',a:'middle'})+t(W-36,by0+28,`Contact: ${BR.mail}  ·  ${BR.ph}`,{s:16,b:true,a:'end'})+t(W-36,by0+48,BR.web+' · Licensed to Srishti Associates, Delhi',{s:12,c:'#5f5b55',a:'end'})}
   s+=`<rect x="12" y="12" width="${W-24}" height="${H-24}" fill="none" stroke="#141414" stroke-width="3"/>`;
@@ -1624,7 +1626,7 @@ function ganttSheets(o){const FP=forecast(o.n,o.st,fcMode),F='Arial,Helvetica,sa
  return {pages:out,W,H}}
 async function ganttPDF(btn){const msg=$('gpst');if(!window.jspdf){msg.textContent='PDF library is still loading – try again in a moment.';return}
  const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing PDF…';
- try{const asOf=$('ra').value||TODAY;const n=Math.min(dayOf(asOf),T-1);const o={n,st:statusAsOf(n),asOf,crit:$('gpc').value==='crit',prog:$('gpp').checked,prep:$('rp').value.trim()};
+ try{const asOf=$('ra').value||TODAY;const n=Math.min(dayOf(asOf),T-1);const o={n,st:statusAsOf(n),asOf,crit:$('gpc').value==='crit',prog:$('gpp').checked,links:$('gpl').checked,prep:$('rp').value.trim()};
   const pv=$('gpz').value,paper=pv==='a4'?'a4':'a3',mode=pv==='fit'?'fit':paper;o.mode=mode;const G=ganttSheets(o);
   const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'landscape',unit:'mm',format:paper,compress:true});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=6;
   pdf.setProperties({title:'CSTARI Auditorium – Gantt chart',subject:'Construction programme',creator:'3Gi Vista – 3Gi Automation',author:'3Gi Vista · business@3gi.co.in · +91-9217300662'});
