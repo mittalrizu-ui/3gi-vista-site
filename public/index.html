@@ -301,7 +301,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div>
 <div id="gantt">
 <h2 style="margin-top:34px;display:flex;align-items:center;gap:10px">Gantt chart and S-curve – baseline vs actual and forecast<button class="infob" type="button" aria-expanded="false" aria-controls="gtinfo" aria-label="How to read the Gantt chart">i</button></h2><div class="lede infop" id="gtinfo" hidden>Upper thin bar: baseline (red = critical, <b style="color:#2563eb">blue = electrical, HVAC, fire &amp; AV</b>, grey = civil), with total float as a grey tail. Lower bar: runs from the actual start to the forecast finish, and the <b style="color:#1f7a4f">solid green fill shows the actual % complete</b>. The unfilled part is the work still to do: light green if it will finish on time, light red if it will finish later than the baseline. A fully green bar means the activity is complete. The red dashed line is the data date (latest recorded progress): <b>drag it</b> (or focus it and use the arrow keys) to inspect any day, and it springs back when you let go. The S-curve below shares the same timeline.</div>
-<div class="ctl"><button class="btn on" data-g="all" type="button">All activities</button><button class="btn" data-g="crit" type="button">Critical path only</button><button class="btn" data-g="behind" type="button">Behind plan or late</button><button class="btn" data-g="civ" type="button">Civil only</button><button class="btn" data-g="elec" type="button" style="border-color:#2563eb;color:#2563eb">⚡ Electrical only</button></div>
+<div class="ctl"><button class="btn on" data-g="all" type="button">All activities</button><button class="btn" data-g="crit" type="button">Critical path only</button><button class="btn" data-g="behind" type="button">Behind plan or late</button><button class="btn" data-g="civ" type="button">Civil only</button><button class="btn" data-g="elec" type="button" style="border-color:#2563eb;color:#2563eb">⚡ Electrical only</button><button class="btn on" id="glk" type="button" aria-pressed="true" style="margin-left:auto">↳ Show links</button></div>
 <div class="panel gw" id="gt"></div>
 <div class="panel" style="border-top:2px solid var(--ink)"><div class="fig" id="sc" style="min-height:320px"></div></div>
 <div class="prt"><div><b style="font-size:17px">Print-ready Gantt chart for submission</b><p class="note" style="margin:4px 0 0">A landscape drawing sheet with title block, activity columns, bars, legend and signature boxes for Prepared / Checked / Approved. Progress is shown as of the date chosen under Reports.</p></div>
@@ -728,7 +728,19 @@ function drawMS(){const R=cmsEval(ST,FC&&FC.F);const atRisk=R.filter(r=>r.cls===
  $('ms').innerHTML='<thead><tr><th>No.</th><th>Milestone (physical) as per NIT</th><th>Time from start</th><th>Contract due date</th><th>Programme finish</th><th>Progress</th><th>Actual / forecast</th><th>Status</th><th>Withheld if not achieved</th></tr></thead><tbody>'+R.map(r=>`<tr class="${r.cls==='bad'?'c':''}"><td><b>${r.no}</b></td><td style="min-width:260px">${esc(r.d)}<div class="note" style="margin:2px 0 0">Activities ${r.L.map(a=>a.id).join(', ')}</div></td><td class="nw">${r.t}</td><td class="nw"><b>${fmt(r.due)}</b></td><td class="nw">${r.plan==null?'–':fmt(dateOf(r.plan))}<div class="note" style="margin:0">${r.margin==null?'':r.margin>=0?r.margin+' d before due':'<span class="bad">'+(-r.margin)+' d after due</span>'}</div></td><td style="min-width:110px"><div class="bar" style="margin:0"><i style="width:${r.pct.toFixed(1)}%"></i></div><small>${r.pct.toFixed(0)}%</small></td><td class="nw">${r.done?(r.act?fmt(r.act)+' <span class="note">actual</span>':'Done'):r.fc!=null?fmt(dateOf(r.fc))+' <span class="note">forecast</span>':'–'}</td><td><span class="pill ${r.cls}">${r.state}</span></td><td class="nw">${r.wh?r.wh.toFixed(2)+'% of tender amount':''}${r.whn?`<div class="note" style="margin:0">${r.whn}</div>`:''}</td></tr>`).join('')+'</tbody>'}
 
 // ================= GANTT =================
-const gt=$('gt');let gmode='all';
+const gt=$('gt');let gmode='all',glinks=true;
+// dependency connectors: elbow lines from predecessor to successor (FS end→start, SS start→start, FF end→end)
+function ganttLinks(rows,x,TP,RH){const pos={};rows.forEach((r,i)=>{const n=r.s?r.s:(r.g?null:r);if(n&&n.id!=null)pos[n.id]={i,n,sum:!!r.s}});
+ const CR=css('--crit'),GR='#8a8f98';let s=`<defs><marker id="lka" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${GR}"/></marker><marker id="lkc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${CR}"/></marker></defs><g class="glinks" fill="none" stroke-width="1.3" stroke-linejoin="round">`;
+ const mid=o=>TP+o.i*RH+(o.sum?12:!o.n.dur?10:6.5);
+ Object.values(pos).forEach(o=>{if(o.sum)return;const a=o.n;(a.own||a.preds||[]).forEach(p=>{const P=pos[p[0]];if(!P)return;const pn=P.n,t=p[1];
+  const crit=a.crit&&pn.crit,col=crit?CR:GR,mk=crit?'lkc':'lka';const y1=mid(P),y2=mid(o);if(Math.abs(P.i-o.i)<1)return;
+  const dn=y2>y1?1:-1,ym=y2-dn*(RH/2);let d;
+  if(t==='SS'){const xs=x(pn.es),xt=x(a.es),xl=Math.min(xs,xt)-8;d=`M${xs},${y1} H${xl} V${y2} H${xt-1}`}
+  else if(t==='FF'){const xs=x(pn.ef),xt=x(a.ef),xr=Math.max(xs,xt)+8;d=`M${xs},${y1} H${xr} V${y2} H${xt+1}`}
+  else{const xs=x(pn.ef)+(pn.dur?0:6),xt=x(a.es)-(a.dur?0:6);if(xt-xs>=10){const xm=xs+6;d=`M${xs},${y1} H${xm} V${y2} H${xt-1}`}else{d=`M${xs},${y1} h6 V${ym} H${xt-8} V${y2} H${xt-1}`}}
+  s+=`<path d="${d}" stroke="${col}" ${crit?'':'stroke-opacity=".75"'} marker-end="url(#${mk})"><title>${lbl(pn.id)} → ${lbl(a.id)} (${t}${p[2]?(p[2]>0?'+':'')+p[2]+'d':''})</title></path>`})});
+ return s+'</g>'}
 function drawG(){const TT=Math.max(T,(FC?FC.finish:T)+4),MO=monthsTo(TT);const W=Math.max(1000,gt.clientWidth),LW=420,R=90,RH=26,TP=36;const sd=v=>{const f=fmt(v);return f.slice(0,7)+f.slice(9)};const SX=LW-78;const x=d=>LW+(W-LW-R)*d/TT;
  const behind=a=>a.dur&&(planPct(a,nT)*100-ST[a.id].p>5||FC.F[a.id].e>a.ef);
  const rows=treeRows(a=>!(gmode==='crit'&&!a.crit)&&!(gmode==='behind'&&!behind(a))&&!(gmode==='civ'&&isE(a))&&!(gmode==='elec'&&!isE(a)));
@@ -738,6 +750,7 @@ function drawG(){const TT=Math.max(T,(FC?FC.finish:T)+4),MO=monthsTo(TT);const W
  s+=`<line x1="${x(0)}" x2="${x(0)}" y1="${TP}" y2="${H}" stroke="${css('--ink')}" stroke-width="1.5"/><text x="${x(0)+4}" y="13" font-size="11" font-weight="700" fill="${css('--ink')}">▶ Start ${fmt(D.start)}</text>`;
  s+=`<line x1="0" x2="${W}" y1="${TP}" y2="${TP}" stroke="${css('--ink')}"/>`;
  if(!rows.length)s+=`<text x="${LW}" y="${TP+18}" font-size="13" fill="${css('--mut')}">No activities are behind plan.</text>`;
+ if(glinks)s+=ganttLinks(rows,x,TP,RH);
  rows.forEach((r,i)=>{const y=TP+i*RH;if(r.s){const S=r.s,gc=isE(S)?ELEC:css('--ink'),fc=sumFc(S),ind=38+r.depth*14,pp=Math.round(sumPct(S,ST)),late=fc&&fc.e>S.ef;
   s+=`<rect x="0" y="${y}" width="${LW}" height="${RH}" fill="#faf8f4"/><text x="10" y="${y+17}" font-size="12" font-weight="700" fill="${S.crit?css('--crit'):gc}">${lbl(S.id)}</text><text x="${ind}" y="${y+17}" font-size="12.5" font-weight="700" fill="${gc}">▾ ${esc(trunc(S.name,40-r.depth*2))}</text><text x="${SX}" y="${y+17}" font-size="12" font-weight="700" fill="${gc}">${sd(S.start)}</text><path d="M${x(S.es)},${y+8} H${x(S.ef)} v9 l-4,-4 H${x(S.es)+4} l-4,4z" fill="${S.crit?css('--crit'):gc}"/>`;
   if(late)s+=`<line x1="${x(S.ef)}" x2="${x(fc.e)}" y1="${y+12}" y2="${y+12}" stroke="${css('--crit')}" stroke-width="2" stroke-dasharray="4 3"/>`;
@@ -785,6 +798,7 @@ const scrubMove=e=>{if(!scrub)return;const r=gt.querySelector('svg').getBounding
 gt.addEventListener('pointermove',scrubMove);gt.addEventListener('pointerup',scrubEnd);gt.addEventListener('pointercancel',scrubEnd);
 gt.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('#ddg');if(!g||!GX)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!scrub)scrub={d:Math.max(0,FCn)};scrub.d=Math.max(0,Math.min(GX.TT-1,(scrub.d??FCn)+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?7:1)));const r=g.getBoundingClientRect();scrubTo(scrub.d,r.left,r.top+60)}else if(e.key==='Escape'||e.key==='Enter')scrubEnd()});
 gt.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#ddg'))scrubEnd()});
+$('glk').addEventListener('click',()=>{glinks=!glinks;$('glk').classList.toggle('on',glinks);$('glk').setAttribute('aria-pressed',glinks);drawG()});
 document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{gmode=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.classList.toggle('on',x===b));drawG()}));
 
 // ================= PERT =================
