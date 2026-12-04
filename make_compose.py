@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Rebuild docker-compose.yaml from public/ (run after changing the site files).
+
+The VPS runs nginx with public/ baked into the compose file (base64, split into <128 KB chunks).
+nginx serves the page and logos itself and forwards everything else (/api, /drawings …) to the
+Netlify project 3gi-vista-cstari, which keeps logins and the Google Sheet connection.
+Deploy: push, then re-create the Hostinger Docker project 3gi-vista-cstari from the raw URL of this file.
+"""
+import base64, io, json, os, tarfile
+HERE = os.path.dirname(os.path.abspath(__file__))
+UP, DOM = '3gi-vista-cstari.netlify.app', 'cstari.3gi.co.in'
+buf = io.BytesIO()
+with tarfile.open(fileobj=buf, mode='w:gz', compresslevel=9) as tf:
+    tf.add(os.path.join(HERE, 'public'), arcname='.')
+b = base64.b64encode(buf.getvalue()).decode()
+chunks = [b[i:i + 100000] for i in range(0, len(b), 100000)]
+conf = f'''server {{
+  listen 80;
+  resolver 1.1.1.1 8.8.8.8 valid=300s ipv6=off;
+  client_max_body_size 2m;
+  root /srv;
+  gzip on; gzip_types text/html application/javascript text/css image/svg+xml; gzip_min_length 1024;
+  location = / {{ try_files /index.html =404; add_header Cache-Control "no-cache"; }}
+  location = /index.html {{ add_header Cache-Control "no-cache"; }}
+  location /assets/ {{ try_files $uri @netlify; add_header Cache-Control "public, max-age=3600"; }}
+  location / {{ try_files /__none__ @netlify; }}
+  location @netlify {{
+    set $up {UP};
+    proxy_pass https://$up;
+    proxy_http_version 1.1;
+    proxy_ssl_server_name on;
+    proxy_ssl_name {UP};
+    proxy_set_header Host {UP};
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Host {DOM};
+    proxy_buffering off;
+    proxy_read_timeout 90s;
+  }}
+}}
+'''
+cb = base64.b64encode(conf.encode()).decode()
+script = ("mkdir -p /srv && printf '%s' \"$$@\" | base64 -d | tar xz -C /srv && echo " + cb +
+          " | base64 -d > /etc/nginx/conf.d/default.conf && nginx -t && exec nginx -g 'daemon off;'")
+cmd = ['sh', '-c', script, 'vista'] + chunks
+labels = ['traefik.enable=true', f'traefik.http.routers.vista-cstari.rule=Host(`{DOM}`)', 'traefik.http.routers.vista-cstari.entrypoints=websecure',
+          'traefik.http.routers.vista-cstari.tls=true', 'traefik.http.routers.vista-cstari.tls.certresolver=letsencrypt',
+          f'traefik.http.routers.vista-cstari.tls.domains[0].main={DOM}', 'traefik.http.services.vista-cstari.loadbalancer.server.port=80']
+y = ('services:\n  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n'
+     '    command: ' + json.dumps(cmd) + '\n    labels:\n' + ''.join(f'      - {l}\n' for l in labels))
+open(os.path.join(HERE, 'docker-compose.yaml'), 'w').write(y)
+print(f'docker-compose.yaml: {len(y) // 1024} KB, {len(chunks)} chunks')
