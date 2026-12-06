@@ -16,13 +16,20 @@ b = base64.b64encode(buf.getvalue()).decode()
 chunks = [b[i:i + 100000] for i in range(0, len(b), 100000)]
 conf = f'''server {{
   listen 80;
-  resolver 1.1.1.1 8.8.8.8 valid=300s ipv6=off;
-  client_max_body_size 2m;
+  resolver 127.0.0.11 1.1.1.1 valid=300s ipv6=off;
+  client_max_body_size 8m;
   root /srv;
   gzip on; gzip_types text/html application/javascript text/css image/svg+xml; gzip_min_length 1024;
   location = / {{ try_files /index.html =404; add_header Cache-Control "no-cache"; }}
   location = /index.html {{ add_header Cache-Control "no-cache"; }}
   location /assets/ {{ try_files $uri @netlify; add_header Cache-Control "public, max-age=3600"; }}
+  location ~ ^/api/(bill|photos)(/|$) {{
+    set $bill billing;
+    proxy_pass http://$bill:8090;
+    proxy_http_version 1.1;
+    proxy_set_header Authorization $http_authorization;
+    proxy_read_timeout 60s;
+  }}
   location / {{ try_files /__none__ @netlify; }}
   location @netlify {{
     set $up {UP};
@@ -46,7 +53,14 @@ cmd = ['sh', '-c', script, 'vista'] + chunks
 labels = ['traefik.enable=true', f'traefik.http.routers.vista-cstari.rule=Host(`{DOM}`)', 'traefik.http.routers.vista-cstari.entrypoints=websecure',
           'traefik.http.routers.vista-cstari.tls=true', 'traefik.http.routers.vista-cstari.tls.certresolver=letsencrypt',
           f'traefik.http.routers.vista-cstari.tls.domains[0].main={DOM}', 'traefik.http.services.vista-cstari.loadbalancer.server.port=80']
-y = ('services:\n  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n'
-     '    command: ' + json.dumps(cmd) + '\n    labels:\n' + ''.join(f'      - {l}\n' for l in labels))
+bsrc = base64.b64encode(open(os.path.join(HERE, 'billing', 'server.mjs'), 'rb').read()).decode()
+bcmd = ['sh', '-c', 'mkdir -p /app && echo ' + bsrc + ' | base64 -d > /app/server.mjs && exec node /app/server.mjs']
+y = ('services:\n  billing:\n    image: node:22-alpine\n    container_name: 3gi-vista-billing\n    restart: unless-stopped\n'
+     '    environment:\n      - DATA_DIR=/data\n      - ME_URL=https://' + UP + '/api/me\n      - SHEET_URL=${SHEET_URL:-}\n      - PHOTO_SECRET=${PHOTO_SECRET:-}\n'
+     '    volumes:\n      - vista-billing:/data\n'
+     '    command: ' + json.dumps(bcmd) + '\n'
+     '  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n    depends_on:\n      - billing\n'
+     '    command: ' + json.dumps(cmd) + '\n    labels:\n' + ''.join(f'      - {l}\n' for l in labels) +
+     'volumes:\n  vista-billing:\n')
 open(os.path.join(HERE, 'docker-compose.yaml'), 'w').write(y)
 print(f'docker-compose.yaml: {len(y) // 1024} KB, {len(chunks)} chunks')

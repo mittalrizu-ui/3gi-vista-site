@@ -1,0 +1,312 @@
+// 3Gi Vista – data service on the VPS: BOQ, measurement book, RA bills and site photos
+// Runs next to nginx on the VPS. Logins stay with the main API: every request's
+// bearer token is checked against ME_URL (/api/me) and cached for a few minutes.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PORT = Number(process.env.PORT || 8090);
+const DIR = process.env.DATA_DIR || '/data';
+const ME_URL = process.env.ME_URL || 'https://3gi-vista-cstari.netlify.app/api/me';
+const FILE = path.join(DIR, 'billing.json');
+const LOG = path.join(DIR, 'history.jsonl');
+fs.mkdirSync(DIR, { recursive: true });
+fs.mkdirSync(path.join(DIR, 'backup'), { recursive: true });
+const PH = path.join(DIR, 'photos');
+fs.mkdirSync(PH, { recursive: true });
+
+const EMPTY = () => ({ boq: { items: [], settings: {}, updatedAt: null, by: '' }, mb: {}, bills: {}, photos: {} });
+let DB = EMPTY();
+try { DB = { ...EMPTY(), ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { /* first run */ }
+
+function save(who, what) {
+  const tmp = FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(DB));
+  fs.renameSync(tmp, FILE);
+  const day = new Date().toISOString().slice(0, 10);
+  const bk = path.join(DIR, 'backup', `billing-${day}.json`);
+  if (!fs.existsSync(bk)) fs.copyFileSync(FILE, bk);
+  fs.appendFileSync(LOG, JSON.stringify({ at: new Date().toISOString(), who, what }) + '\n');
+}
+
+// ---------- auth
+const cache = new Map();
+async function who(req) {
+  const h = req.headers['authorization'] || '';
+  if (!/^Bearer\s+\S{10,}/.test(h)) return null;
+  const c = cache.get(h);
+  if (c && c.exp > Date.now()) return c.user;
+  try {
+    const r = await fetch(ME_URL, { headers: { authorization: h } });
+    if (!r.ok) { cache.delete(h); return null; }
+    const o = await r.json();
+    const user = o && o.user;
+    if (!user || !user.role) return null;
+    cache.set(h, { user, exp: Date.now() + 5 * 60e3 });
+    if (cache.size > 500) cache.delete(cache.keys().next().value);
+    return user;
+  } catch { return null; }
+}
+
+// ---------- validation helpers
+const str = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+const num = (v, lo = -1e12, hi = 1e12) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : 0; };
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ID = /^[A-Za-z0-9._-]{1,40}$/;
+const dt = (v) => (DATE.test(String(v || '')) ? String(v) : '');
+
+function cleanBoq(b) {
+  const items = (Array.isArray(b?.items) ? b.items : []).slice(0, 2000).map((it, i) => ({
+    no: str(it.no, 20) || String(i + 1),
+    desc: str(it.desc, 1200),
+    unit: str(it.unit, 20),
+    qty: num(it.qty, 0),
+    rate: num(it.rate, 0),
+    extra: !!it.extra,
+    acts: (Array.isArray(it.acts) ? it.acts : []).slice(0, 20).map((a) => str(a, 12)).filter(Boolean),
+    note: str(it.note, 300),
+  })).filter((it) => it.no);
+  const seen = new Set();
+  for (const it of items) { if (seen.has(it.no)) throw new Error('Duplicate BOQ item number ' + it.no); seen.add(it.no); }
+  const s = b?.settings || {};
+  const deds = (Array.isArray(s.deds) ? s.deds : []).slice(0, 12).map((d) => ({ name: str(d.name, 60), pct: num(d.pct, 0, 100), base: ['gross', 'withgst'].includes(d.base) ? d.base : 'gross' })).filter((d) => d.name);
+  const settings = {
+    work: str(s.work, 300), agreement: str(s.agreement, 120), contractor: str(s.contractor, 160), division: str(s.division, 160),
+    client: str(s.client, 160), loa: dt(s.loa), tender: num(s.tender, 0), gst: num(s.gst, 0, 40), devLimit: num(s.devLimit, 0, 200),
+    advance: num(s.advance, 0), advRec: num(s.advRec, 0, 100), deds,
+    signs: (Array.isArray(s.signs) ? s.signs : []).slice(0, 6).map((x) => str(x, 60)).filter(Boolean),
+  };
+  return { items, settings };
+}
+
+function cleanMb(m) {
+  const rows = (Array.isArray(m?.rows) ? m.rows : []).slice(0, 60).map((r) => ({
+    loc: str(r.loc, 160), nos: num(r.nos, -1e6, 1e6), l: num(r.l, -1e6, 1e6), b: num(r.b, -1e6, 1e6), d: num(r.d, -1e6, 1e6), qty: num(r.qty, -1e9, 1e9),
+  }));
+  return { date: dt(m?.date), item: str(m?.item, 20), rows, qty: Math.round(rows.reduce((a, r) => a + r.qty, 0) * 1000) / 1000, mbref: str(m?.mbref, 40), note: str(m?.note, 400) };
+}
+
+function cleanBill(b) {
+  const lines = (Array.isArray(b?.lines) ? b.lines : []).slice(0, 2000).map((l) => ({ no: str(l.no, 20), qty: num(l.qty), rate: num(l.rate, 0) }));
+  return {
+    no: Math.max(1, Math.floor(num(b?.no, 1, 999))), date: dt(b?.date), upto: dt(b?.upto), final: !!b?.final,
+    mbIds: (Array.isArray(b?.mbIds) ? b.mbIds : []).slice(0, 5000).map((x) => str(x, 40)).filter((x) => ID.test(x)),
+    lines, advRec: num(b?.advRec, 0), otherDed: num(b?.otherDed, 0), otherDedNote: str(b?.otherDedNote, 160), note: str(b?.note, 600),
+    status: ['draft', 'submitted', 'certified'].includes(b?.status) ? b.status : 'draft',
+  };
+}
+
+const CAN = { photo: ['admin', 'planner', 'site'], boq: ['admin', 'planner'], mbAdd: ['admin', 'planner', 'site'], mbCheck: ['admin', 'planner'], bill: ['admin', 'planner'] };
+const send = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+
+// ---------- site photos (attached to a daily-report date)
+const PID = /^P[0-9a-z]{6,20}$/;
+// Google Drive is the store of record for photos (through the Apps Script bridge); the VPS keeps a cache for fast viewing.
+const SHEET_URL = process.env.SHEET_URL || '', PHOTO_SECRET = process.env.PHOTO_SECRET || '';
+const driveOn = () => !!(SHEET_URL && PHOTO_SECRET);
+async function gas(op, o) {
+  const r = await fetch(SHEET_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...o, op, secret: PHOTO_SECRET }), redirect: 'follow' });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { throw new Error('Drive bridge: unexpected reply ' + t.slice(0, 120)); }
+  if (j.error) throw new Error('Drive bridge: ' + j.error);
+  return j;
+}
+let syncing = false;
+async function driveSync() {
+  if (!driveOn() || syncing) return; syncing = true;
+  try {
+    for (const [id, v] of Object.entries(DB.photos || {})) {
+      try {
+        if (!v.driveId) {
+          const f = path.join(PH, id + '.jpg'); if (!fs.existsSync(f)) continue;
+          const o = await gas('photo_put', { id, date: v.date, b64: fs.readFileSync(f).toString('base64'), meta: { cap: v.cap, act: v.act, by: v.by, at: v.at, taken: v.taken } });
+          v.driveId = o.fileId; v.driveUrl = o.url; v.metaDirty = false; save('drive', `Photo ${id} saved to Google Drive`);
+        } else if (v.metaDirty) {
+          await gas('photo_meta', { id, fileId: v.driveId, date: v.date, meta: { cap: v.cap, act: v.act, by: v.by } });
+          v.metaDirty = false; save('drive', `Photo ${id} caption sent to Drive`);
+        }
+      } catch (e) { v.driveErr = String(e.message || e).slice(0, 200); console.error('drive', id, v.driveErr); }
+    }
+    DB.photoTrash = DB.photoTrash || [];
+    for (const t of DB.photoTrash.slice()) {
+      try { await gas('photo_del', t); DB.photoTrash = DB.photoTrash.filter((x) => x !== t); save('drive', `Photo ${t.id} moved to Drive trash`); } catch (e) { console.error('drive del', t.id, e.message); }
+    }
+  } finally { syncing = false; }
+}
+setInterval(driveSync, 5 * 60e3).unref?.();
+setTimeout(driveSync, 5000);
+function jpeg(b64, max) {
+  const b = Buffer.from(String(b64 || ''), 'base64');
+  if (b.length < 200 || b.length > max || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  return b;
+}
+async function photos(req, res, p, u, body, me) {
+  const role = me.role, name = me.name || me.id;
+  DB.photos = DB.photos || {};
+  // list: GET /api/photos?from=YYYY-MM-DD&to=YYYY-MM-DD
+  if (!p.length && req.method === 'GET') {
+    const from = dt(u.searchParams.get('from')) || '0000-00-00', to = dt(u.searchParams.get('to')) || '9999-99-99';
+    const list = Object.entries(DB.photos).filter(([, v]) => v.date >= from && v.date <= to).map(([id, v]) => ({ id, date: v.date, cap: v.cap, act: v.act, by: v.by, user: v.user, at: v.at, taken: v.taken, w: v.w, h: v.h, drive: v.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: v.driveUrl || '' }))
+      .sort((a, b) => (a.date === b.date ? (a.at < b.at ? -1 : 1) : a.date < b.date ? -1 : 1));
+    return send(res, 200, { photos: list, drive: driveOn() });
+  }
+  // image: GET /api/photos/file/<id>[?t=1]
+  if (p[0] === 'file' && req.method === 'GET') {
+    const id = p[1];
+    if (!PID.test(id || '') || !DB.photos[id]) return send(res, 404, { error: 'Not found' });
+    const f = path.join(PH, id + (u.searchParams.get('t') ? '.t.jpg' : '.jpg'));
+    if (!fs.existsSync(f) && DB.photos[id].driveId && driveOn()) {
+      try { const o = await gas('photo_get', { fileId: DB.photos[id].driveId }); fs.writeFileSync(path.join(PH, id + '.jpg'), Buffer.from(o.b64, 'base64')); } catch (e) { console.error('drive get', id, e.message); }
+    }
+    const g = fs.existsSync(f) ? f : path.join(PH, id + '.jpg');
+    if (!fs.existsSync(g)) return send(res, 404, { error: 'Not found' });
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' });
+    return fs.createReadStream(g).pipe(res);
+  }
+  // upload: POST /api/photos/<date>  {img, thumb, cap, act, taken}
+  if (req.method === 'POST' && DATE.test(p[0] || '')) {
+    if (!CAN.photo.includes(role)) return send(res, 403, { error: 'Your role cannot add site photos' });
+    const date = p[0];
+    if (Object.values(DB.photos).filter((v) => v.date === date).length >= 60) return send(res, 400, { error: 'Limit reached: 60 photos per day' });
+    const img = jpeg(body.img, 4_000_000), th = jpeg(body.thumb, 400_000);
+    if (!img || !th) return send(res, 400, { error: 'The photo could not be read – please try another image' });
+    const id = 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    fs.writeFileSync(path.join(PH, id + '.jpg'), img);
+    fs.writeFileSync(path.join(PH, id + '.t.jpg'), th);
+    DB.photos[id] = { date, cap: str(body.cap, 300), act: str(body.act, 12), by: name, user: me.id, at: new Date().toISOString(), taken: str(body.taken, 30), w: num(body.w, 0, 10000), h: num(body.h, 0, 10000), size: img.length };
+    save(me.id, `Photo ${id} added for ${date}`);
+    if (driveOn()) driveSync();
+    const v = DB.photos[id];
+    return send(res, 200, { ok: true, photo: { id, date: v.date, cap: v.cap, act: v.act, by: v.by, user: v.user, at: v.at, taken: v.taken, drive: v.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: v.driveUrl || '' } });
+  }
+  const id = p[0], old = PID.test(id || '') ? DB.photos[id] : null;
+  if (!old) return send(res, 404, { error: 'Not found' });
+  const mine = old.user === me.id, boss = role === 'admin' || role === 'planner';
+  if (req.method === 'PUT') {
+    if (!(mine || boss) || !CAN.photo.includes(role)) return send(res, 403, { error: 'You can only edit your own photos' });
+    if ('cap' in body) old.cap = str(body.cap, 300);
+    if ('act' in body) old.act = str(body.act, 12);
+    if (boss && DATE.test(body.date || '')) old.date = body.date;
+    old.metaDirty = true;
+    save(me.id, `Photo ${id} caption`);
+    if (driveOn()) setTimeout(driveSync, 3000);
+    return send(res, 200, { ok: true });
+  }
+  if (req.method === 'DELETE') {
+    if (!(mine || boss) || !CAN.photo.includes(role)) return send(res, 403, { error: 'You can only delete your own photos' });
+    for (const s of ['.jpg', '.t.jpg']) { try { fs.renameSync(path.join(PH, id + s), path.join(PH, 'deleted-' + id + s)); } catch {} }
+    DB.photoTrash = DB.photoTrash || [];
+    if (old.driveId) DB.photoTrash.push({ id, fileId: old.driveId, by: name });
+    delete DB.photos[id];
+    save(me.id, `Photo ${id} deleted`);
+    if (driveOn()) driveSync();
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 405, { error: 'Method not allowed' });
+}
+
+http.createServer(async (req, res) => {
+  try {
+    const u = new URL(req.url, 'http://x');
+    const isPhoto = u.pathname.startsWith('/api/photos');
+    const p = u.pathname.replace(/^\/api\/(bill|photos)\/?/, '').split('/').filter(Boolean);
+    if (p[0] === 'health') return send(res, 200, { ok: true });
+    const me = await who(req);
+    if (!me) return send(res, 401, { error: 'Please sign in' });
+    let body = {};
+    if (req.method === 'PUT' || req.method === 'POST') {
+      const LIM = isPhoto ? 6_000_000 : 1_500_000;
+      let raw = ''; for await (const c of req) { raw += c; if (raw.length > LIM) return send(res, 413, { error: 'Too large' }); }
+      try { body = raw ? JSON.parse(raw) : {}; } catch { return send(res, 400, { error: 'Invalid JSON' }); }
+    }
+    const role = me.role, name = me.name || me.id;
+    const deny = (k) => !CAN[k].includes(role);
+    if (isPhoto) return photos(req, res, p, u, body, me);
+
+    if (p[0] === 'all' && req.method === 'GET') {
+      const out = { boq: DB.boq, mb: Object.entries(DB.mb).map(([id, v]) => ({ id, ...v })), bills: Object.entries(DB.bills).map(([id, v]) => ({ id, ...v })) };
+      if (role === 'client') out.bills = out.bills.filter((b) => b.status !== 'draft');
+      return send(res, 200, out);
+    }
+
+    if (p[0] === 'boq' && req.method === 'PUT') {
+      if (deny('boq')) return send(res, 403, { error: 'Only admin or planner can change the BOQ' });
+      const c = cleanBoq(body);
+      const billed = new Set(Object.values(DB.mb).filter((m) => m.bill).map((m) => m.item));
+      const keep = new Set(c.items.map((i) => i.no));
+      const lost = [...billed].filter((n) => !keep.has(n));
+      if (lost.length) return send(res, 400, { error: 'These BOQ items are already billed and cannot be removed: ' + lost.join(', ') });
+      DB.boq = { ...c, updatedAt: new Date().toISOString(), by: name };
+      save(me.id, `BOQ saved · ${c.items.length} items`);
+      return send(res, 200, { ok: true, boq: DB.boq });
+    }
+
+    if (p[0] === 'mb') {
+      const id = p[1];
+      if (!id || !ID.test(id)) return send(res, 400, { error: 'Bad id' });
+      const old = DB.mb[id];
+      if (p[2] === 'check' && req.method === 'POST') {
+        if (deny('mbCheck')) return send(res, 403, { error: 'Only admin or planner can check measurements' });
+        if (!old) return send(res, 404, { error: 'Not found' });
+        if (old.bill) return send(res, 400, { error: 'Already billed in ' + old.bill });
+        DB.mb[id] = { ...old, checked: body.ok ? { by: name, at: new Date().toISOString() } : null };
+        save(me.id, `MB ${id} ${body.ok ? 'checked' : 'unchecked'}`);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === 'PUT') {
+        if (deny('mbAdd')) return send(res, 403, { error: 'Your role cannot record measurements' });
+        if (old?.bill) return send(res, 400, { error: 'Billed in ' + old.bill + ' – it cannot be changed' });
+        if (old?.checked && role === 'site') return send(res, 400, { error: 'Already checked by the engineer – ask them to uncheck it first' });
+        const c = cleanMb(body);
+        if (!c.date || !c.item) return send(res, 400, { error: 'Date and BOQ item are required' });
+        if (!DB.boq.items.some((i) => i.no === c.item)) return send(res, 400, { error: 'Unknown BOQ item ' + c.item });
+        DB.mb[id] = { ...c, by: old?.by || name, user: old?.user || me.id, at: old?.at || new Date().toISOString(), edited: old ? new Date().toISOString() : undefined, checked: null, bill: null };
+        save(me.id, `MB ${id} · item ${c.item} · ${c.qty}`);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === 'DELETE') {
+        if (!old) return send(res, 200, { ok: true });
+        if (old.bill) return send(res, 400, { error: 'Billed in ' + old.bill + ' – it cannot be deleted' });
+        if (role === 'site' && (old.user !== me.id || old.checked)) return send(res, 403, { error: 'You can delete only your own unchecked entries' });
+        if (deny('mbAdd')) return send(res, 403, { error: 'Your role cannot delete measurements' });
+        delete DB.mb[id];
+        save(me.id, `MB ${id} deleted`);
+        return send(res, 200, { ok: true });
+      }
+    }
+
+    if (p[0] === 'bills') {
+      const id = p[1];
+      if (!id || !ID.test(id)) return send(res, 400, { error: 'Bad id' });
+      if (deny('bill')) return send(res, 403, { error: 'Only admin or planner can prepare bills' });
+      const old = DB.bills[id];
+      if (req.method === 'PUT') {
+        const c = cleanBill(body);
+        if (old && old.status === 'certified' && role !== 'admin') return send(res, 400, { error: 'Certified bills can only be changed by an admin' });
+        for (const m of c.mbIds) {
+          const e = DB.mb[m];
+          if (!e) return send(res, 400, { error: 'Measurement ' + m + ' not found' });
+          if (!e.checked) return send(res, 400, { error: 'Measurement ' + m + ' is not checked yet' });
+          if (e.bill && e.bill !== id) return send(res, 400, { error: 'Measurement ' + m + ' is already in ' + e.bill });
+        }
+        const clash = Object.entries(DB.bills).find(([k, v]) => k !== id && v.no === c.no);
+        if (clash) return send(res, 400, { error: 'RA bill no. ' + c.no + ' already exists' });
+        for (const [k, e] of Object.entries(DB.mb)) if (e.bill === id && !c.mbIds.includes(k)) e.bill = null;
+        for (const m of c.mbIds) DB.mb[m].bill = id;
+        DB.bills[id] = { ...c, by: old?.by || name, at: old?.at || new Date().toISOString(), updatedAt: new Date().toISOString(), updatedBy: name };
+        save(me.id, `Bill ${id} saved · ${c.status} · ${c.mbIds.length} MB entries`);
+        return send(res, 200, { ok: true });
+      }
+      if (req.method === 'DELETE') {
+        if (!old) return send(res, 200, { ok: true });
+        if (old.status !== 'draft' && role !== 'admin') return send(res, 400, { error: 'Only draft bills can be deleted' });
+        for (const e of Object.values(DB.mb)) if (e.bill === id) e.bill = null;
+        delete DB.bills[id];
+        save(me.id, `Bill ${id} deleted`);
+        return send(res, 200, { ok: true });
+      }
+    }
+    return send(res, 404, { error: 'Not found' });
+  } catch (e) {
+    return send(res, 500, { error: String(e?.message || e).slice(0, 300) });
+  }
+}).listen(PORT, () => console.log('billing on', PORT));

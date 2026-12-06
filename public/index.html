@@ -136,6 +136,22 @@ section.band.pgoff{display:none!important}section.band.pgon{padding-top:30px!imp
 body.locked{overflow:hidden}
 .who{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.who b{color:var(--ink)}.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:28px}
 .rolepill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}.r-admin{color:#c8371e}.r-planner{color:#2563eb}.r-site{color:#b7791f}.r-client{color:#1f7a4f}
+.bkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}.bkpis>div{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}.bkpis span{display:block;font-size:12px;color:var(--mut);font-weight:600}.bkpis b{display:block;font-size:20px;margin:2px 0}.bkpis b.good{color:#1f7a4f}.bkpis b.warn{color:var(--warn)}.bkpis small{font-size:12px;color:var(--mut)}.bkpis .bempty{grid-column:1/-1}
+.btabs{display:flex;gap:6px;border-bottom:1px solid var(--rule);margin:0 0 12px;flex-wrap:wrap}.btabs button{border:0;background:none;padding:10px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;min-height:44px}.btabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--crit)}
+.bcard{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:14px 16px;margin:0 0 12px}.bcard>summary{cursor:pointer;font-weight:700;min-height:28px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-top:10px}.bgrid input,.bgrid select{width:100%}
+table.bt{width:100%;border-collapse:collapse;font-size:13px}.bt th{position:sticky;top:0;background:#f6f4f0;text-align:left;font-size:12px;padding:8px;border-bottom:1px solid var(--rule);white-space:nowrap}.bt td{padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}.bt .n{text-align:right;white-space:nowrap}.bt input,.bt select,.bt textarea{font:inherit;font-size:13px;padding:5px 7px;border:1px solid var(--rule);border-radius:6px;background:#fff;min-height:32px}.bt textarea{width:100%;min-width:260px;resize:vertical}.bt input:disabled,.bt textarea:disabled,.bt select:disabled{border-color:transparent;background:transparent;color:inherit}.bt td small{color:var(--mut)}
+.bt tr.bx td{background:#fbf6ef}.bt tr.bsub td{font-weight:700;background:#faf8f4}.bt tr.bgrp td{font-weight:700;background:#fbf6ef}.bt tr.bnet td{font-weight:800;font-size:15px;background:var(--okbg)}.bt tr.bsel td{background:#fff7ed}.bt tr.bdevrow td{background:#fdf1ee}.bdev{color:var(--crit);font-weight:700}
+.bt .bact{white-space:nowrap}.btn.sm{min-height:34px;padding:0 12px;font-size:13px}.btn.ok{border-color:#1f7a4f;color:#1f7a4f}.pill.good{color:#1f7a4f}.pill.warn{color:var(--warn)}
+.bcard label.f>input:not([type=checkbox]),.bcard label.f>select,.bcard label.f>textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;min-height:44px;background:#fff;color:var(--ink)}.phhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.phc{margin:0;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.phth{display:block;border:0;padding:0;background:#eee;cursor:zoom-in;aspect-ratio:4/3;width:100%}.phth img{width:100%;height:100%;object-fit:cover;display:block}
+.phc figcaption{padding:8px 10px;display:flex;flex-direction:column;gap:6px;font-size:13px}.phc figcaption input,.phc figcaption select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;min-height:34px;width:100%}.phc small{color:var(--mut)}.phc .lnk{align-self:flex-start}
+.phdrv{font-size:12px;color:var(--mut)}.phdrv.ok{color:#1f7a4f}.phlog{display:flex;gap:4px;align-items:center}.phlog button{border:0;padding:0;background:#eee;width:44px;height:44px;border-radius:6px;overflow:hidden;cursor:zoom-in}.phlog img{width:100%;height:100%;object-fit:cover;display:block}.phlog .phmore{font-weight:700;font-size:13px;color:var(--ink)}
+.phlb{position:fixed;inset:0;z-index:200;background:rgba(10,12,14,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.phlb[hidden]{display:none}.phlb img{max-width:min(1400px,96vw);max-height:76vh;object-fit:contain;border-radius:6px;background:#222}
+.phlbbar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:min(1400px,96vw);margin-top:12px;color:#fff;flex-wrap:wrap}.phlbbar small{color:#cbd5e1}.phlbbar .btn{background:#fff;color:#111;border-color:#fff}.phlbbar .btn:disabled{opacity:.35}
+.bempty{padding:18px;color:var(--mut);background:#fff;border:1px dashed var(--rule);border-radius:12px}
+.rahd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.rahd h3{margin:0}.raexp{display:flex;gap:8px}
+.rasum{max-width:640px;margin:14px 0 0 auto}.rasum input{margin-left:6px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style id="theme3gi">/* ================= 3Gi BRAND THEME (light) ================= */
 :root{--bg:#f3f7f1;--panel:#fff;--ink:#11241a;--mut:#5a6b5f;--rule:#e0e8dc;--soft:#f5f9f3;--crit:#d1462f;--critbg:#fdecea;--ok:#2f8f2a;--okbg:#e5f3e1;--warn:#c27c12;
  --brand:#2f8f2a;--brand2:#6cc24a;--brand3:#a8e08c;--navy:#0d2236;--sh1:0 1px 2px rgba(17,36,26,.05),0 6px 20px rgba(17,36,26,.06);--sh2:0 2px 4px rgba(17,36,26,.06),0 18px 44px rgba(17,36,26,.10);--r:16px}
@@ -288,7 +304,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div></header>
 
 <nav class="sec" aria-label="Sections"><div class="in">
-<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
+<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#billing">RA bills &amp; MB</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
 <a class="xl" href="#reports" style="display:inline-flex;align-items:center;opacity:1;border:0;padding:0 14px">Word &amp; Excel reports</a></div></nav>
 
 <section class="band" id="dash"><div class="in">
@@ -360,6 +376,11 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <label class="f">Work done today / remarks<textarea id="fr" maxlength="2000" placeholder="e.g. Piles P-21 to P-24 bored and concreted; rig 3 under maintenance"></textarea></label>
 <div><label class="f">Hindrances / issues<textarea id="fi" maxlength="2000" placeholder="e.g. Awaiting approval of M25 mix design"></textarea></label>
 <div class="two" style="gap:12px;margin-top:10px"><label class="f" id="fhl">Hindrance responsibility <span class="req" id="fhreq" hidden>* required</span><select id="fh"><option value="">Select responsibility…</option><option>Client (CPWD)</option><option>Contractor</option><option>Weather / force majeure</option><option>Third party / statutory</option></select></label><label class="f">Working hours lost<input type="number" id="fhh" min="0" max="24" step="0.5" inputmode="decimal" placeholder="e.g. 4"></label></div></div></div>
+<div class="panel" style="padding:16px;border-top:0" id="phbox"><div class="phhead"><div><b id="phhd" style="font-size:17px">Site photos</b><p class="note" id="phnote" style="margin:2px 0 0">Photos are saved straight away for the date above – stamped with project, date, time and your name – and stored in the project's Google Drive folder.</p></div>
+ <div class="ctl" style="margin:0"><button class="btn" id="phcam" type="button">📷 Take photo</button><button class="btn" id="phadd" type="button">Add photos from gallery</button></div></div>
+ <input type="file" id="phfile" accept="image/*" multiple hidden><input type="file" id="phcamf" accept="image/*" capture="environment" hidden>
+ <p class="status" id="phst" role="status" aria-live="polite" style="margin:8px 0 0"></p><div class="phgrid" id="phgrid"></div></div>
+<div class="phlb" id="phlb" hidden role="dialog" aria-modal="true" aria-label="Site photo"><img id="phlbi" alt=""><div class="phlbbar"><div id="phlbc"></div><div style="display:flex;gap:8px"><button class="btn" id="phlbp" type="button">‹ Prev</button><button class="btn" id="phlbn" type="button">Next ›</button><a class="btn" id="phlbd" style="display:inline-flex;align-items:center;text-decoration:none">Download</a><button class="btn" id="phlbx" type="button">Close ✕</button></div></div></div>
 <div class="ctl" style="margin:14px 0 0"><button class="btn pri" id="fs" type="button">Save daily report</button><span id="fst" class="status" role="status"></span></div>
 <div id="fsave" class="fsave" hidden role="region" aria-label="Unsaved daily report"><span class="fsd" aria-hidden="true"></span><span id="fsn">Unsaved changes</span><button class="btn pri" id="fs2" type="button">Save daily report</button></div>
 <div id="pinbox" hidden style="margin-top:14px;padding:14px;border:1px dashed var(--rule);background:var(--soft)"><label class="f" style="max-width:420px">Site PIN to record progress (site team only)<div class="ctl" style="margin:4px 0 0;flex-wrap:nowrap"><input type="password" id="pinin" autocomplete="current-password" maxlength="64" style="flex:1"><button class="btn" id="pinbtn" type="button">Unlock</button></div></label><p class="note">Anyone with the link can view progress and download reports. Only people with the PIN can add, edit or delete daily reports.</p></div></div>
@@ -396,6 +417,39 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <h2>Activity register and logic</h2><p class="lede">Every activity with BOQ quantity, baseline dates, links, float, value and recorded progress.</p>
 <div class="ctl"><input type="search" id="q" placeholder="Search activities, e.g. RCC, acoustic, piles" aria-label="Search activities" style="max-width:380px"><button class="btn" id="rgx" type="button">Expand all</button><button class="btn" id="rgc" type="button">Collapse all</button></div>
 <div class="panel scroll"><table class="stack" id="rg"></table></div>
+</div></section>
+
+<section class="band" id="billing" style="padding-top:0"><div class="in">
+<h2>RA bills &amp; measurement book</h2><p class="lede">Upload the BOQ once, record measurements in the MB as work is done, and turn checked measurements into a running account bill – previous, this-bill and up-to-date quantities, deviations, GST and deductions worked out for you.</p>
+<div class="bkpis" id="bkpi"></div>
+<div class="btabs" id="btabs" role="tablist"><button type="button" role="tab" data-t="boq">BOQ</button><button type="button" role="tab" data-t="mb">Measurement book</button><button type="button" role="tab" data-t="ra">RA bills</button></div>
+<p class="status" id="bst" role="status" aria-live="polite"></p>
+<div id="bt-boq">
+ <details class="bcard" id="bsetbox"><summary>Contract details, GST &amp; deductions</summary><div id="bset"></div></details>
+ <div class="bcard" id="bimp"><div class="ctl" style="margin:0"><input type="file" id="bfile" accept=".xlsx,.xls,.csv" hidden><button class="btn pri" id="bfilebtn" type="button">Import BOQ from Excel / CSV</button><button class="btn" id="btpl" type="button">Download BOQ template</button>
+  <span class="note" style="margin:0">Needs columns for Item no., Description, Unit, Quantity and Rate. Importing replaces the item list; nothing is saved until you press <b>Save BOQ</b>.</span></div></div>
+ <div class="panel scroll" id="bboq"></div>
+ <div class="ctl" id="bboqact" style="margin-top:12px"><button class="btn" id="badd" type="button">+ Add BOQ item</button><button class="btn" id="baddx" type="button">+ Add extra item</button><button class="btn pri" id="bboqsave" type="button" disabled>Save BOQ</button><button class="btn" id="bboqundo" type="button">Discard changes</button><span class="note" id="bboqst" style="margin:0;color:var(--warn)"></span></div>
+</div>
+<div id="bt-mb" hidden>
+ <div class="bcard" id="mbform"><h3 style="margin:0 0 10px">Record a measurement</h3>
+  <div class="bgrid"><label class="f">Date<input type="date" id="mbdate"></label><label class="f" style="grid-column:span 2">BOQ item<select id="mbitem"></select></label><label class="f">MB book / page<input id="mbref" placeholder="e.g. MB-3 / p.14"></label></div>
+  <p class="note" id="mbinfo"></p>
+  <div class="panel scroll" style="margin-top:8px"><table class="bt"><thead><tr><th style="min-width:220px">Location / description</th><th class="n">Nos</th><th class="n">L</th><th class="n">B</th><th class="n">D / H</th><th class="n">Quantity</th><th></th></tr></thead><tbody id="mbrows"></tbody></table></div>
+  <div class="ctl" style="margin-top:8px;align-items:center"><button class="btn" id="mbaddrow" type="button">+ Add row</button><span id="mbtot" class="note" style="margin:0"></span></div>
+  <label class="f" style="margin-top:8px">Note (optional)<input id="mbnote" placeholder="e.g. deduction for openings included"></label>
+  <div class="ctl" style="margin-top:10px"><button class="btn pri" id="mbsave" type="button">Save measurement</button><button class="btn" id="mbcancel" type="button" hidden>Cancel edit</button></div>
+  <p class="note">Quantity = Nos × L × B × D for the values filled in. Type over the quantity for a lump figure, or enter a negative quantity for a deduction.</p></div>
+ <div class="ctl" style="margin-top:14px"><label class="f">Item<select id="mbfi"><option value="">All items</option></select></label><label class="f">Status<select id="mbfs"><option value="all">All</option><option value="pend">Awaiting check</option><option value="ready">Checked – not billed</option><option value="billed">Billed</option></select></label><button class="btn" id="mbchkall" type="button" hidden>Check all awaiting</button></div>
+ <div class="panel scroll" id="mblist"></div>
+</div>
+<div id="bt-ra" hidden>
+ <div class="bcard" id="ranew"><h3 id="ranewh" style="margin:0 0 10px">Prepare RA bill</h3>
+  <div class="ctl" style="margin:0"><label class="f">Bill date<input type="date" id="radate"></label><label class="f">Include checked measurements up to<input type="date" id="raupto"></label><label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="rafinal" style="width:20px;height:20px"> Final bill</label><button class="btn pri" id="racreate" type="button">Create draft bill</button></div>
+  <p class="note" id="raprev"></p></div>
+ <div class="panel scroll" id="ralist"></div>
+ <div class="bcard" id="raview" hidden></div>
+</div>
 </div></section>
 
 <section class="band" id="editor" style="padding-top:0"><div class="in"><div id="stipwarn2" class="stipwarn" hidden></div>
@@ -438,6 +492,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 {
 const D={"T":334,"start":"2026-11-20","wbs":{"1":"Pre-construction & mobilisation","2":"Pile foundation","3":"Substructure","4":"Superstructure & roof","5":"Masonry, plaster & waterproofing","6":"Doors, windows & fa\u00e7ade","7":"Finishes, acoustics & stage","8":"External works","9":"Close-out","10":"Electrical power & lighting","11":"Fire safety & security systems","12":"HVAC \u2013 VRV air conditioning","13":"Auditorium AV & stage systems"},"acts":[{"id":1,"wbs":"1","name":"Project start / LOA & site handover","dur":0,"preds":[],"qty":"","cost":0,"disc":"C","es":0,"ef":0,"lf":0,"ls":0,"tf":0,"crit":true,"start":"2026-11-17","finish":"2026-11-17"},{"id":2,"wbs":"1","name":"Mobilisation, site office, labour camp, temp. power & water","dur":15,"preds":[[1,"FS",0]],"qty":"","cost":0,"disc":"C","es":0,"ef":15,"lf":15,"ls":0,"tf":0,"crit":true,"start":"2026-11-17","finish":"2026-12-01"},{"id":3,"wbs":"1","name":"Survey, layout, GFC drawings & soil data review","dur":20,"preds":[[2,"SS",5]],"qty":"","cost":0,"disc":"C","es":5,"ef":25,"lf":25,"ls":5,"tf":0,"crit":true,"start":"2026-11-22","finish":"2026-12-11"},{"id":4,"wbs":"1","name":"Material approvals, M25 mix design & vendor finalisation","dur":25,"preds":[[3,"SS",5]],"qty":"","cost":0,"disc":"C","es":10,"ef":35,"lf":35,"ls":10,"tf":0,"crit":true,"start":"2026-11-27","finish":"2026-12-21"},{"id":5,"wbs":"2","name":"Test piles cast & initial vertical load test","dur":40,"preds":[[3,"FS",0]],"qty":"1 initial + lateral tests","cost":130951.39,"disc":"C","es":25,"ef":65,"lf":65,"ls":25,"tf":0,"crit":true,"start":"2026-12-12","finish":"2027-01-20"},{"id":6,"wbs":"2","name":"Working bored cast-in-situ piles, 500 dia (3\u20134 rigs)","dur":80,"preds":[[5,"SS",10],[4,"FS",0]],"qty":"5,115 m","cost":12741569.83,"disc":"C","es":35,"ef":115,"lf":115,"ls":35,"tf":0,"crit":true,"start":"2026-12-22","finish":"2027-03-11"},{"id":7,"wbs":"2","name":"Pile integrity, routine & lateral load tests","dur":30,"preds":[[6,"SS",30],[6,"FF",15]],"qty":"186 integrity + 3 routine","cost":222617.36,"disc":"C","es":100,"ef":130,"lf":130,"ls":100,"tf":0,"crit":true,"start":"2027-02-25","finish":"2027-03-26"},{"id":8,"wbs":"3","name":"Excavation for pile caps & plinth beams (zone-wise)","dur":55,"preds":[[6,"SS",25]],"qty":"844 + 135 cum","cost":163934.59,"disc":"C","es":60,"ef":115,"lf":125,"ls":70,"tf":10,"crit":false,"start":"2027-01-16","finish":"2027-03-11"},{"id":9,"wbs":"3","name":"Pile chipping, PCC, pile caps & column stubs","dur":60,"preds":[[8,"SS",10],[7,"FF",10]],"qty":"PCC 172 cum","cost":19898691.66,"disc":"C","es":80,"ef":140,"lf":140,"ls":80,"tf":0,"crit":true,"start":"2027-02-05","finish":"2027-04-05"},{"id":10,"wbs":"3","name":"Plinth beams, backfill & sand filling under floors","dur":40,"preds":[[9,"SS",25],[9,"FF",10]],"qty":"470 + 551 + 258 cum","cost":7207248.15,"disc":"C","es":110,"ef":150,"lf":150,"ls":110,"tf":0,"crit":true,"start":"2027-03-07","finish":"2027-04-15"},{"id":11,"wbs":"3","name":"Underground drainage, SW pipes, manholes & soak pit","dur":45,"preds":[[10,"SS",20]],"qty":"SW 300 m, 12+5 MH","cost":670623.59,"disc":"C","es":130,"ef":175,"lf":268,"ls":223,"tf":93,"crit":false,"start":"2027-03-27","finish":"2027-05-10"},{"id":12,"wbs":"4","name":"RCC superstructure \u2013 ground floor columns, beams & slab","dur":40,"preds":[[10,"SS",10]],"qty":"M25 ~1,060 cum total","cost":5880133.86,"disc":"C","es":120,"ef":160,"lf":160,"ls":120,"tf":0,"crit":true,"start":"2027-03-17","finish":"2027-04-25"},{"id":13,"wbs":"4","name":"RCC superstructure \u2013 first floor / balcony & staircase","dur":40,"preds":[[12,"SS",25]],"qty":"Reinf. ~305 MT total","cost":5880133.86,"disc":"C","es":145,"ef":185,"lf":185,"ls":145,"tf":0,"crit":true,"start":"2027-04-11","finish":"2027-05-20"},{"id":14,"wbs":"4","name":"RCC roof beams, slab & stair head room","dur":30,"preds":[[13,"SS",25]],"qty":"","cost":5040114.74,"disc":"C","es":170,"ef":200,"lf":210,"ls":180,"tf":10,"crit":false,"start":"2027-05-06","finish":"2027-06-04"},{"id":15,"wbs":"4","name":"Structural steel roof truss \u2013 fabrication","dur":45,"preds":[[4,"FS",0],[12,"SS",15]],"qty":"11.8 MT","cost":1563610.45,"disc":"C","es":135,"ef":180,"lf":210,"ls":165,"tf":30,"crit":false,"start":"2027-04-01","finish":"2027-05-15"},{"id":16,"wbs":"4","name":"Steel roof erection & 50 mm PUF roofing panels","dur":25,"preds":[[14,"FS",0],[15,"FS",0]],"qty":"400 sqm","cost":1868268.09,"disc":"C","es":200,"ef":225,"lf":235,"ls":210,"tf":10,"crit":false,"start":"2027-06-05","finish":"2027-06-29"},{"id":17,"wbs":"5","name":"Brick masonry \u2013 clay / fly-ash (superstructure)","dur":60,"preds":[[13,"SS",25]],"qty":"~254 cum + 100 sqm","cost":2110105.73,"disc":"C","es":170,"ef":230,"lf":230,"ls":170,"tf":0,"crit":true,"start":"2027-05-06","finish":"2027-07-04"},{"id":18,"wbs":"5","name":"Concealed CPVC / GI plumbing & sleeves (civil scope)","dur":40,"preds":[[17,"SS",20]],"qty":"","cost":438977.85,"disc":"C","es":190,"ef":230,"lf":230,"ls":190,"tf":0,"crit":true,"start":"2027-05-26","finish":"2027-07-04"},{"id":19,"wbs":"5","name":"Internal plaster, putty & primer","dur":55,"preds":[[17,"SS",30],[18,"SS",10]],"qty":"plaster ~2,460 sqm","cost":955206.73,"disc":"C","es":200,"ef":255,"lf":255,"ls":200,"tf":0,"crit":true,"start":"2027-06-05","finish":"2027-07-29"},{"id":20,"wbs":"5","name":"External plaster & textured / acrylic exterior paint","dur":50,"preds":[[17,"SS",35],[16,"FS",0]],"qty":"~860+2,050 sqm","cost":788045.55,"disc":"C","es":225,"ef":275,"lf":295,"ls":245,"tf":20,"crit":false,"start":"2027-06-30","finish":"2027-08-18"},{"id":21,"wbs":"5","name":"Terrace waterproofing incl. 14-day ponding test","dur":30,"preds":[[14,"FS",14]],"qty":"900 sqm","cost":1347909.49,"disc":"C","es":214,"ef":244,"lf":320,"ls":290,"tf":76,"crit":false,"start":"2027-06-19","finish":"2027-07-18"},{"id":22,"wbs":"6","name":"Door/window frames, uPVC windows, aluminium & glass doors","dur":40,"preds":[[19,"SS",15]],"qty":"","cost":1932225.72,"disc":"C","es":215,"ef":255,"lf":300,"ls":260,"tf":45,"crit":false,"start":"2027-06-20","finish":"2027-07-29"},{"id":23,"wbs":"6","name":"Spider glazing & sun-control film","dur":30,"preds":[[20,"SS",25]],"qty":"29 sqm","cost":246500.17,"disc":"C","es":250,"ef":280,"lf":320,"ls":290,"tf":40,"crit":false,"start":"2027-07-25","finish":"2027-08-23"},{"id":24,"wbs":"6","name":"GRC pillars & external GRC elements","dur":35,"preds":[[20,"SS",15]],"qty":"31 sqm","cost":548894.95,"disc":"C","es":240,"ef":275,"lf":320,"ls":285,"tf":45,"crit":false,"start":"2027-07-15","finish":"2027-08-18"},{"id":25,"wbs":"7","name":"Flooring \u2013 vitrified, granite, chequered, dado & skirting","dur":50,"preds":[[19,"SS",30]],"qty":"~800 sqm","cost":1895328.2,"disc":"C","es":230,"ef":280,"lf":315,"ls":265,"tf":35,"crit":false,"start":"2027-07-05","finish":"2027-08-23"},{"id":26,"wbs":"7","name":"Toilets \u2013 sanitary fixtures, CP fittings, SMC tank","dur":30,"preds":[[25,"SS",25]],"qty":"","cost":1657445.19,"disc":"C","es":255,"ef":285,"lf":320,"ls":290,"tf":35,"crit":false,"start":"2027-07-30","finish":"2027-08-28"},{"id":27,"wbs":"7","name":"False ceiling \u2013 GRG, gypsum & acoustic tiles (auditorium)","dur":45,"preds":[[19,"SS",35],[16,"FS",0]],"qty":"404 + 354 + 114 sqm","cost":1305648.77,"disc":"C","es":235,"ef":280,"lf":280,"ls":235,"tf":0,"crit":true,"start":"2027-07-10","finish":"2027-08-23"},{"id":28,"wbs":"7","name":"Acoustic wall panelling \u2013 fabric, wood-wool, PET, linear grooved","dur":45,"preds":[[27,"SS",10]],"qty":"~1,200 sqm","cost":2989451.61,"disc":"C","es":245,"ef":290,"lf":290,"ls":245,"tf":0,"crit":true,"start":"2027-07-20","finish":"2027-09-02"},{"id":29,"wbs":"7","name":"Stage proscenium, teak stage floor & stage fascia","dur":35,"preds":[[28,"SS",15]],"qty":"264 sqm","cost":1211220.04,"disc":"C","es":260,"ef":295,"lf":295,"ls":260,"tf":0,"crit":true,"start":"2027-08-04","finish":"2027-09-07"},{"id":30,"wbs":"7","name":"Acoustic doors, panic bars & door hardware","dur":20,"preds":[[28,"SS",25],[22,"FS",0]],"qty":"4 acoustic doors","cost":1207637.81,"disc":"C","es":270,"ef":290,"lf":320,"ls":300,"tf":30,"crit":false,"start":"2027-08-14","finish":"2027-09-02"},{"id":31,"wbs":"7","name":"Interior painting \u2013 putty touch-up & final emulsion coats","dur":40,"preds":[[28,"SS",20]],"qty":"2,710 sqm","cost":644764.54,"disc":"C","es":265,"ef":305,"lf":310,"ls":270,"tf":5,"crit":false,"start":"2027-08-09","finish":"2027-09-17"},{"id":32,"wbs":"7","name":"Broadloom carpet & 200 auditorium chairs","dur":25,"preds":[[29,"FS",0],[31,"FF",5],[27,"FS",0]],"qty":"200 chairs","cost":3638018.4,"disc":"C","es":295,"ef":320,"lf":320,"ls":295,"tf":0,"crit":true,"start":"2027-09-08","finish":"2027-10-02"},{"id":33,"wbs":"8","name":"External roads \u2013 sub-grade, WBM, DLC, PQC, kerb, tactile","dur":45,"preds":[[11,"FS",0],[20,"SS",30]],"qty":"300 sqm","cost":775466.51,"disc":"C","es":255,"ef":300,"lf":320,"ls":275,"tf":20,"crit":false,"start":"2027-07-30","finish":"2027-09-12"},{"id":34,"wbs":"8","name":"Plinth protection, khurras & rainwater pipes","dur":20,"preds":[[20,"FS",0]],"qty":"","cost":108739.9,"disc":"C","es":275,"ef":295,"lf":320,"ls":300,"tf":25,"crit":false,"start":"2027-08-19","finish":"2027-09-07"},{"id":35,"wbs":"9","name":"Snagging, final cleaning, joint inspection & handover (civil + electrical)","dur":14,"preds":[[32,"FS",0],[33,"FS",0],[26,"FS",0],[30,"FS",0],[23,"FS",0],[24,"FS",0],[34,"FS",0],[21,"FS",0]],"qty":"","cost":0,"disc":"C","es":320,"ef":334,"lf":334,"ls":320,"tf":0,"crit":true,"start":"2027-10-03","finish":"2027-10-16"},{"id":36,"wbs":"9","name":"Completion of civil & electrical works","dur":0,"preds":[[35,"FS",0],[56,"FS",0]],"qty":"","cost":0,"disc":"C","es":334,"ef":334,"lf":334,"ls":334,"tf":0,"crit":true,"start":"2027-10-16","finish":"2027-10-16"},{"id":37,"wbs":"10","name":"Electrical drawings, make approvals & long-lead orders (DG, VRV, panels, AV)","dur":30,"preds":[[4,"SS",10]],"qty":"","cost":0,"disc":"E","es":20,"ef":50,"lf":183,"ls":153,"tf":133,"crit":false,"start":"2026-12-07","finish":"2027-01-05"},{"id":38,"wbs":"10","name":"Conduits & fan boxes cast in RCC slabs, beams & columns","dur":70,"preds":[[12,"SS",5],[37,"SS",10]],"qty":"SH-I part","cost":562127.0,"disc":"E","es":125,"ef":195,"lf":334,"ls":264,"tf":139,"crit":false,"start":"2027-03-22","finish":"2027-05-30"},{"id":39,"wbs":"10","name":"Earthing pits, copper strips & lightning arrester","dur":20,"preds":[[10,"SS",15]],"qty":"12 GI + 2 Cu earth pits","cost":260124,"disc":"E","es":125,"ef":145,"lf":313,"ls":293,"tf":168,"crit":false,"start":"2027-03-22","finish":"2027-04-10"},{"id":40,"wbs":"10","name":"Concealed conduits in walls, boxes & sub-main pipes","dur":45,"preds":[[17,"SS",15]],"qty":"SH-I part","cost":786977.8,"disc":"E","es":185,"ef":230,"lf":278,"ls":233,"tf":48,"crit":false,"start":"2027-05-21","finish":"2027-07-04"},{"id":41,"wbs":"10","name":"Wiring of points, sub-mains, switches & sockets","dur":45,"preds":[[19,"SS",25],[40,"SS",20]],"qty":"SH-I part","cost":899403.2,"disc":"E","es":225,"ef":270,"lf":298,"ls":253,"tf":28,"crit":false,"start":"2027-06-30","finish":"2027-08-13"},{"id":42,"wbs":"10","name":"MCB / MCCB distribution boards & DB dressing","dur":25,"preds":[[41,"SS",15]],"qty":"SH-II","cost":542901,"disc":"E","es":240,"ef":265,"lf":313,"ls":288,"tf":48,"crit":false,"start":"2027-07-15","finish":"2027-08-08"},{"id":43,"wbs":"10","name":"LT panels, MV cables (3.5C 240\u201370 sq mm), trenches & terminations","dur":45,"preds":[[41,"SS",10],[11,"FS",0]],"qty":"700 m 3.5\u00d7240 sq mm etc.","cost":2696858,"disc":"E","es":235,"ef":280,"lf":313,"ls":268,"tf":33,"crit":false,"start":"2027-07-10","finish":"2027-08-23"},{"id":44,"wbs":"10","name":"General illumination & effect lighting fixtures","dur":30,"preds":[[27,"SS",25],[41,"SS",30]],"qty":"SH-III","cost":886015,"disc":"E","es":260,"ef":290,"lf":313,"ls":283,"tf":23,"crit":false,"start":"2027-08-04","finish":"2027-09-02"},{"id":45,"wbs":"10","name":"DG set (silent) \u2013 supply, foundation, installation & commissioning","dur":30,"preds":[[37,"FS",100],[43,"SS",10]],"qty":"Silent DG set with AMF","cost":1590810,"disc":"E","es":245,"ef":275,"lf":313,"ls":283,"tf":38,"crit":false,"start":"2027-07-20","finish":"2027-08-18"},{"id":46,"wbs":"10","name":"Online UPS 20 kVA \u2013 installation & commissioning","dur":10,"preds":[[42,"SS",15]],"qty":"1 \u00d7 20 kVA","cost":290506,"disc":"E","es":255,"ef":265,"lf":313,"ls":303,"tf":48,"crit":false,"start":"2027-07-30","finish":"2027-08-08"},{"id":47,"wbs":"11","name":"Fire-fighting down-comer system \u2013 piping, pump & panel","dur":40,"preds":[[17,"SS",30]],"qty":"Terrace pump + down-comer","cost":597027,"disc":"E","es":200,"ef":240,"lf":313,"ls":273,"tf":73,"crit":false,"start":"2027-06-05","finish":"2027-07-14"},{"id":48,"wbs":"11","name":"Addressable fire alarm \u2013 loop panel, beam & smoke detectors, MCPs","dur":30,"preds":[[27,"SS",15]],"qty":"2-loop panel, 10 beam detectors","cost":1043356,"disc":"E","es":250,"ef":280,"lf":313,"ls":283,"tf":33,"crit":false,"start":"2027-07-25","finish":"2027-08-23"},{"id":49,"wbs":"11","name":"CCTV system \u2013 IP cameras, NVR & cabling","dur":20,"preds":[[31,"SS",10]],"qty":"4MP IP cameras","cost":377845,"disc":"E","es":275,"ef":295,"lf":313,"ls":293,"tf":18,"crit":false,"start":"2027-08-19","finish":"2027-09-07"},{"id":50,"wbs":"11","name":"Fire extinguishers (CO2 & ABC)","dur":3,"preds":[[31,"FS",0]],"qty":"8 CO2 + 8 ABC","cost":67306,"disc":"E","es":305,"ef":308,"lf":313,"ls":310,"tf":5,"crit":false,"start":"2027-09-18","finish":"2027-09-20"},{"id":51,"wbs":"12","name":"VRV refrigerant piping, drain piping & control cabling","dur":40,"preds":[[17,"SS",30],[37,"FS",0]],"qty":"98 HP VRV system","cost":1554246.4,"disc":"E","es":200,"ef":240,"lf":303,"ls":263,"tf":63,"crit":false,"start":"2027-06-05","finish":"2027-07-14"},{"id":52,"wbs":"12","name":"VRV outdoor & indoor units \u2013 installation","dur":30,"preds":[[27,"SS",10],[16,"FS",0],[51,"SS",20]],"qty":"Outdoor + indoor units","cost":2886457.6,"disc":"E","es":245,"ef":275,"lf":313,"ls":283,"tf":38,"crit":false,"start":"2027-07-20","finish":"2027-08-18"},{"id":53,"wbs":"13","name":"Sound reinforcement system \u2013 speakers, amplifiers, mixer & cabling","dur":45,"preds":[[28,"SS",15]],"qty":"SH-XII","cost":9471074,"disc":"E","es":260,"ef":305,"lf":313,"ls":268,"tf":8,"crit":false,"start":"2027-08-04","finish":"2027-09-17"},{"id":54,"wbs":"13","name":"Stage lighting \u2013 dimmers, fixtures & DMX","dur":30,"preds":[[29,"SS",10]],"qty":"SH-XIII","cost":1782083,"disc":"E","es":270,"ef":300,"lf":313,"ls":283,"tf":13,"crit":false,"start":"2027-08-14","finish":"2027-09-12"},{"id":55,"wbs":"13","name":"Stage furnishing \u2013 curtain tracks, main valance & curtains","dur":20,"preds":[[29,"SS",15]],"qty":"SH-XIV","cost":1008004,"disc":"E","es":275,"ef":295,"lf":313,"ls":293,"tf":18,"crit":false,"start":"2027-08-19","finish":"2027-09-07"},{"id":56,"wbs":"13","name":"Testing & commissioning of all systems, CEIG & fire NOC","dur":21,"preds":[[42,"FS",0],[43,"FS",0],[44,"FS",0],[45,"FS",0],[46,"FS",0],[47,"FS",0],[48,"FS",0],[49,"FS",0],[50,"FS",0],[52,"FS",0],[53,"FS",0],[54,"FS",0],[55,"FS",0],[39,"FS",0]],"qty":"All electrical systems","cost":0,"disc":"E","es":308,"ef":329,"lf":334,"ls":313,"tf":5,"crit":false,"start":"2027-09-21","finish":"2027-10-11"}],"months":[{"m":"Nov-26","v":0,"c":0,"p":0.0},{"m":"Dec-26","v":1658172,"c":1658172,"p":1.5},{"m":"Jan-27","v":5050524,"c":6708696,"p":6.0},{"m":"Feb-27","v":12532166,"c":19240862,"p":17.1},{"m":"Mar-27","v":19253138,"c":38494000,"p":34.3},{"m":"Apr-27","v":12836556,"c":51330556,"p":45.7},{"m":"May-27","v":9391907,"c":60722463,"p":54.0},{"m":"Jun-27","v":7405375,"c":68127838,"p":60.6},{"m":"Jul-27","v":11537072,"c":79664910,"p":70.9},{"m":"Aug-27","v":23152714,"c":102817625,"p":91.5},{"m":"Sep-27","v":9263940,"c":112081564,"p":99.7},{"m":"Oct-27","v":291041,"c":112372606,"p":100.0}],"total":112372605.73,"civil":85069484.73,"elec":27303121.0};let A=D.acts,by={};A.forEach(a=>by[a.id]=a);let T=D.T,TOT=D.total;let succ={},MN=[];
@@ -695,8 +750,8 @@ function drawStip(){const sd=D.start,fd=DONE?DONE.finish:null;const ds=ddiff(sd,
 
 // ================= LOG =================
 let delArm=null;
-function drawLog(){const rows=[...E].reverse();$('logl').textContent=E.length?`${E.length} daily reports saved, newest first. Press ✎ Edit (or the date) to open a report in the form above, change it and save.`:'No daily reports yet. The first saved report will appear here.';
- $('lg').innerHTML='<thead><tr><th>Date</th><th>Entered by</th><th>Weather</th><th class="r">Manpower</th><th>Activities updated</th><th>Remarks</th><th>Hindrances</th><th></th></tr></thead><tbody>'+(rows.map(e=>{const ups=Object.keys(e.acts).filter(k=>by[k]).sort((a,b)=>a-b).map(k=>`${k}: ${clampP(e.acts[k])}%`).join(', ');return `<tr${EDIT===e.date?' style="background:#fff4ea"':''}><td class="nw"><a href="#entry" data-open="${esc(e.date)}">${fmt(e.date)}</a></td><td>${esc(e.by)}</td><td>${esc(e.weather)}</td><td class="r">${e.men===''||e.men==null?'':esc(e.men)}</td><td>${esc(ups)}</td><td>${esc(e.remarks)}</td><td>${esc(e.issues)}</td><td class="nw">${canWrite?`<button class="btn" style="min-height:36px;padding:0 10px;margin-right:6px" data-edit="${esc(e.date)}" type="button">${EDIT===e.date?'Editing…':'✎ Edit'}</button><button class="btn" style="min-height:36px;padding:0 10px" data-del="${esc(e.date)}" type="button">${delArm===e.date?'Confirm delete':'Delete'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="note">Nothing recorded yet.</td></tr>')+'</tbody>'}
+function drawLog(){let phd=[];try{phd=[...new Set(PHS.list.map(p=>p.date))].filter(d=>!E.some(e=>e.date===d)).map(d=>({date:d,acts:{},by:'',weather:'',men:'',remarks:'Site photos only – no progress report saved for this date',issues:'',_ph:1}))}catch(x){}const rows=[...E,...phd].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);$('logl').textContent=E.length?`${E.length} daily reports saved, newest first. Press ✎ Edit (or the date) to open a report in the form above, change it and save.`:'No daily reports yet. The first saved report will appear here.';
+ $('lg').innerHTML='<thead><tr><th>Date</th><th>Entered by</th><th>Weather</th><th class="r">Manpower</th><th>Activities updated</th><th>Remarks</th><th>Hindrances</th><th>Photos</th><th></th></tr></thead><tbody>'+(rows.map(e=>{const ups=Object.keys(e.acts).filter(k=>by[k]).sort((a,b)=>a-b).map(k=>`${k}: ${clampP(e.acts[k])}%`).join(', ');return `<tr${EDIT===e.date?' style="background:#fff4ea"':''}><td class="nw"><a href="#entry" data-open="${esc(e.date)}">${fmt(e.date)}</a></td><td>${esc(e.by)}</td><td>${esc(e.weather)}</td><td class="r">${e.men===''||e.men==null?'':esc(e.men)}</td><td>${esc(ups)}</td><td>${esc(e.remarks)}</td><td>${esc(e.issues)}</td><td>${(()=>{try{return phLogCell(e.date)}catch(x){return ''}})()}</td><td class="nw">${canWrite&&!e._ph?`<button class="btn" style="min-height:36px;padding:0 10px;margin-right:6px" data-edit="${esc(e.date)}" type="button">${EDIT===e.date?'Editing…':'✎ Edit'}</button><button class="btn" style="min-height:36px;padding:0 10px" data-del="${esc(e.date)}" type="button">${delArm===e.date?'Confirm delete':'Delete'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="note">Nothing recorded yet.</td></tr>')+'</tbody>';try{phDraw()}catch(e){}}
 $('lg').addEventListener('click',async e=>{const ed=e.target.closest('[data-edit]');if(ed){if(canWrite)openEdit(ed.dataset.edit);return}
  const o=e.target.closest('[data-open]');if(o){if(canWrite){e.preventDefault();openEdit(o.dataset.open)}else{$('fd').value=o.dataset.open;cur={};touched.clear();delete $('fd').dataset.loaded;drawForm()}return}
  const d=e.target.closest('[data-del]');if(!d||(!db&&!REST)||!canWrite)return;const k=d.dataset.del;if(delArm!==k){delArm=k;drawLog();return}delArm=null;if(EDIT===k)EDIT=null;try{await store.del(k);say('Report for '+fmt(k)+' deleted.')}catch(err){say('Could not delete: '+(err&&err.message||'error'),1)}});
@@ -1254,7 +1309,7 @@ mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
 const ROLE_LBL={admin:'Admin',planner:'Planner / PM',site:'Site engineer',client:'Client (CPWD) / viewer'};
-const PAGE_ROLES={dash:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:'*',entry:['admin','planner','site'],forecast:['admin','planner','client'],editor:['admin','planner'],users:['admin']};
+const PAGE_ROLES={dash:'*',billing:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:'*',entry:['admin','planner','site'],forecast:['admin','planner','client'],editor:['admin','planner'],users:['admin']};
 function pageAllowed(k){const r=PAGE_ROLES[k];if(!r)return true;let rest;try{rest=REST}catch(e){return true}if(!rest)return k!=='users';if(!ME)return false;return r==='*'||r.includes(ME.role)}
 window.pageAllowed=pageAllowed;
 function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{drawStip()}catch(e){}
@@ -1262,9 +1317,9 @@ function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{d
  const w=$('who');if(w){w.hidden=!on;if(on)w.innerHTML=`<span>Signed in as <b>${esc(ME.name||ME.id)}</b> · <span class="rolepill r-${ME.role}">${ROLE_LBL[ME.role]||ME.role}</span></span><span class="whoact">${ME.builtin?'':'<button type="button" class="lnk" id="whopw">Change password</button> · '}<button type="button" class="lnk" id="whoout">Sign out</button></span>`}
  if($('fb'))$('fb').value=ME?(ME.name||ME.id):'';
  if(typeof showPage==='function'){const k=location.hash.slice(1);if(!pageAllowed(PAGES[k]?k:'dash'))showPage('dash',false)}
- if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
+ if(on&&location.hash==='#billing'){try{billLoad()}catch(e){}}if(on){try{phLoad()}catch(e){}}if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
 function showLogin(msg){const l=$('login');if(!l)return;l.hidden=false;document.body.classList.add('locked');$('lerr').textContent=msg||'';$('lerr').style.color='var(--crit)';setTimeout(()=>$('lu').focus(),50)}
-function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
+function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};try{BILL.loaded=false;BILL.view=null;PHS.loaded=false;PHS.list=[]}catch(e){}applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p){$('lerr').textContent='Enter your login ID and password.';return}
  const b=$('lbtn');b.disabled=true;$('lerr').textContent='Signing in…';$('lerr').style.color='var(--mut)';
  try{const o=await api.login(u,p);TOKEN=o.token;ME=o.user;try{localStorage.setItem('vista_token',TOKEN);localStorage.setItem('vista_user',JSON.stringify(ME))}catch(_){}
@@ -1311,14 +1366,366 @@ async function syncSheet(note){if(!REST||!TOKEN||!canWrite||syncing)return;synci
 function queueSync(note){clearTimeout(syncT);syncT=setTimeout(()=>syncSheet(note),2500)}
 document.addEventListener('click',e=>{if(e.target.id==='ssync')syncSheet('manual sync')});
 
+// ================= RA BILLS · MEASUREMENT BOOK · BOQ (3Gi Vista) =================
+const BILL={boq:{items:[],settings:{}},mb:[],bills:[],loaded:false,tab:'boq',view:null,edit:null,boqDirty:false};
+const bapi={async all(){return apiFetch('/api/bill/all')},
+ async put(p,b){return apiFetch('/api/bill/'+p,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(b)})},
+ async post(p,b){return apiFetch('/api/bill/'+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})},
+ async del(p){return apiFetch('/api/bill/'+p,{method:'DELETE'})}};
+const bRole=()=>(typeof ME!=='undefined'&&ME&&ME.role)||'';
+const bCan=k=>({boq:['admin','planner'],mb:['admin','planner','site'],check:['admin','planner'],bill:['admin','planner']})[k].includes(bRole());
+const INR=(v,d=2)=>Number(v||0).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const QF=v=>Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:3});
+const r2=v=>Math.round((Number(v)||0)*100)/100,r3=v=>Math.round((Number(v)||0)*1000)/1000;
+const bsay=(t,bad)=>{const e=$('bst');if(!e)return;e.textContent=t;e.style.color=bad?'var(--crit)':'#1f7a4f';clearTimeout(bsay.t);bsay.t=setTimeout(()=>{if(e.textContent===t)e.textContent=''},6000)};
+const BDEF={work:'Construction of 200-capacity Auditorium at CSTARI, EN-81, Salt Lake, Kolkata – 700091 (Civil & electrical works)',agreement:'',contractor:'',division:'',client:'CPWD',tender:0,gst:18,devLimit:25,advance:0,advRec:10,
+ deds:[{name:'Income tax (TDS)',pct:2,base:'gross'},{name:'GST TDS',pct:2,base:'gross'},{name:'Labour welfare cess',pct:1,base:'gross'},{name:'Security deposit / retention',pct:5,base:'gross'}],
+ signs:['Contractor','Junior Engineer','Assistant Engineer','Executive Engineer']};
+const bSet=()=>({...BDEF,...Object.fromEntries(Object.entries(BILL.boq.settings||{}).filter(([k,v])=>v!==''&&v!=null&&!(Array.isArray(v)&&!v.length)))});
+const itemOf=no=>BILL.boq.items.find(i=>i.no===no);
+const billNo=b=>'RA-'+String(b.no).padStart(2,'0');
+const mbNo=id=>id.replace(/^MB-/,'');
+
+// ---- work done (from schedule progress) for a BOQ item
+function itemDone(it){const ids=(it.acts||[]).map(Number).filter(i=>by[i]&&ST[i]);if(!ids.length)return null;let w=0,s=0;ids.forEach(i=>{const ww=(by[i].cost||0)||1;w+=ww;s+=ww*ST[i].p});return w?s/w:null}
+// ---- quantities
+function qtyMap(filter){const m={};BILL.mb.forEach(e=>{if(filter(e))m[e.item]=r3((m[e.item]||0)+e.qty)});return m}
+const billOf=id=>BILL.bills.find(b=>b.id===id);
+// rates frozen on a saved bill, else the current BOQ rate
+const rateFor=(b,no)=>{const l=b&&(b.lines||[]).find(x=>x.no===no);return l?l.rate:(itemOf(no)||{}).rate||0};
+function billCalc(b){
+ const S=bSet(),prevBills=BILL.bills.filter(x=>x.no<b.no);
+ const prevIds=new Set(prevBills.map(x=>x.id));
+ const thisSet=new Set(b.mbIds||[]);
+ const prevQ=qtyMap(e=>e.bill&&prevIds.has(e.bill)),thisQ=qtyMap(e=>thisSet.has(e.id));
+ // previous amounts use each previous bill's own frozen rate
+ const prevA={};BILL.mb.forEach(e=>{if(e.bill&&prevIds.has(e.bill)){const pb=billOf(e.bill);prevA[e.item]=(prevA[e.item]||0)+e.qty*rateFor(pb,e.item)}});
+ const rows=[];
+ BILL.boq.items.forEach(it=>{const pq=prevQ[it.no]||0,tq=thisQ[it.no]||0;if(!pq&&!tq)return;const rate=rateFor(b,it.no),pa=r2(prevA[it.no]||0),ta=r2(tq*rate),cq=r3(pq+tq);
+  const over=!it.extra&&it.qty>0&&cq>it.qty?r3(cq-it.qty):0,overPct=over&&it.qty?over/it.qty*100:0;
+  rows.push({it,no:it.no,pq,tq,cq,rate,pa,ta,ca:r2(pa+ta),over,overPct,devFlag:overPct>S.devLimit,extra:it.extra})});
+ const A=r2(rows.reduce((s,r)=>s+r.ta,0)),P=r2(rows.reduce((s,r)=>s+r.pa,0)),C=r2(A+P);
+ const G=r2(A*S.gst/100),AG=r2(A+G);
+ const deds=(S.deds||[]).map(d=>({...d,amt:r2((d.base==='withgst'?AG:A)*d.pct/100)}));
+ const advPrev=r2(prevBills.reduce((s,x)=>s+(x.advRec||0),0)),advOut=r2(Math.max(0,(S.advance||0)-advPrev));
+ const adv=r2(Math.min(advOut,b.advRec!=null?b.advRec:0));
+ const other=r2(b.otherDed||0);const totD=r2(deds.reduce((s,d)=>s+d.amt,0)+adv+other);
+ return {S,rows,A,P,C,G,AG,deds,adv,advOut,advPrev,other,totD,net:r2(AG-totD),mbs:BILL.mb.filter(e=>thisSet.has(e.id))};
+}
+function inWords(n){n=Math.round(n*100)/100;const r=Math.floor(n),p=Math.round((n-r)*100);
+ const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],t=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+ const two=x=>x<20?a[x]:t[Math.floor(x/10)]+(x%10?' '+a[x%10]:''),three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+ const w=x=>{if(!x)return 'Zero';let s='';const cr=Math.floor(x/1e7);x%=1e7;const lk=Math.floor(x/1e5);x%=1e5;const th=Math.floor(x/1e3);x%=1e3;
+  if(cr)s+=w(cr)+' Crore ';if(lk)s+=two(lk)+' Lakh ';if(th)s+=two(th)+' Thousand ';if(x)s+=three(x);return s.trim()};
+ return 'Rupees '+w(r)+(p?' and '+two(p)+' Paise':'')+' Only'}
+
+// ---- load
+async function billLoad(force){if(!TOKEN)return;if(BILL.loaded&&!force){billDraw();return}
+ try{const d=await bapi.all();BILL.boq=d.boq||{items:[],settings:{}};BILL.boq.items=BILL.boq.items||[];BILL.mb=(d.mb||[]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:1);BILL.bills=(d.bills||[]).sort((a,b)=>a.no-b.no);BILL.loaded=true;BILL.boqDirty=false;billDraw()}
+ catch(e){const el=$('bkpi');if(el)el.innerHTML=`<div class="bempty">Billing data could not be loaded: ${esc(e.message)}</div>`}}
+
+function billDraw(){if(!$('billing'))return;billKpi();document.querySelectorAll('#btabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.t===BILL.tab);});
+ ['boq','mb','ra'].forEach(k=>$('bt-'+k).hidden=BILL.tab!==k);if(BILL.tab==='boq')drawBoq();if(BILL.tab==='mb')drawMb();if(BILL.tab==='ra')drawRa()}
+
+function billKpi(){const it=BILL.boq.items,S=bSet();const val=it.reduce((s,i)=>s+i.qty*i.rate,0);
+ const amt=f=>BILL.mb.filter(f).reduce((s,e)=>s+e.qty*((itemOf(e.item)||{}).rate||0),0);
+ const meas=amt(()=>true),billed=BILL.bills.reduce((s,b)=>s+billCalc(b).A,0),ready=amt(e=>e.checked&&!e.bill),pend=BILL.mb.filter(e=>!e.checked&&!e.bill);
+ let est=0,linked=0;it.forEach(i=>{const d=itemDone(i);if(d!=null){linked++;est+=i.qty*i.rate*d/100}});
+ const unb=Math.max(0,est-meas);
+ const k=(l,v,s,c)=>`<div><span>${l}</span><b${c?` class="${c}"`:''}>${v}</b><small>${s||''}</small></div>`;
+ $('bkpi').innerHTML=!it.length?`<div class="bempty"><b>No BOQ yet.</b> ${bCan('boq')?'Open the <b>BOQ</b> tab and import your BOQ from Excel to start measuring and billing.':'An admin or planner needs to upload the BOQ first.'}</div>`:
+  k('BOQ value','₹ '+lak(val)+' L',`${it.length} items${S.tender?' · tender ₹ '+lak(S.tender)+' L':''}`)+
+  k('Measured to date','₹ '+lak(meas)+' L',`${BILL.mb.length} MB entries · ${val?(meas/val*100).toFixed(1):0}% of BOQ`)+
+  k('Billed to date','₹ '+lak(billed)+' L',`${BILL.bills.length} RA bill${BILL.bills.length===1?'':'s'}`,'good')+
+  k('Ready to bill','₹ '+lak(ready)+' L','checked, not yet billed',ready>0?'good':'')+
+  k('Awaiting check',String(pend.length),'₹ '+lak(amt(e=>!e.checked&&!e.bill))+' L measured',pend.length?'warn':'')+
+  k('Work done, not measured',linked?'₹ '+lak(unb)+' L':'–',linked?`from schedule progress (${linked} linked items)`:'link BOQ items to activities',unb>0?'warn':'')}
+
+// ================= BOQ =================
+const actCodes=ids=>(ids||[]).map(i=>by[i]?lbl(Number(i)):i).join(', ');
+const actIds=txt=>String(txt||'').split(/[,;\s]+/).map(s=>s.trim()).filter(Boolean).map(t=>{const id=typeof idOfCode==='function'?idOfCode(t):null;return String(id!=null?id:t)}).filter(id=>by[id]);
+function drawBoq(){const ed=bCan('boq'),S=bSet(),it=BILL.boq.items;
+ const mq=qtyMap(()=>true),bq=qtyMap(e=>!!e.bill);
+ $('bset').innerHTML=`<div class="bgrid">
+  ${[['work','Name of work',2],['agreement','Agreement no.'],['contractor','Contractor'],['division','Division / office'],['client','Client'],['loa','Date of start (LOA)','date']].map(([k,l,w])=>`<label class="f"${w===2?' style="grid-column:1/-1"':''}>${l}<input ${w==='date'?'type="date"':''} data-s="${k}" value="${esc(S[k]||'')}" ${ed?'':'disabled'}></label>`).join('')}
+  ${[['tender','Tender / contract amount (₹)'],['gst','GST %'],['devLimit','Deviation limit %'],['advance','Mobilisation advance paid (₹)'],['advRec','Advance recovery % per bill']].map(([k,l])=>`<label class="f">${l}<input type="number" step="any" min="0" data-s="${k}" value="${S[k]||0}" ${ed?'':'disabled'}></label>`).join('')}
+  <label class="f" style="grid-column:1/-1">Signatures on the bill (comma separated)<input data-s="signs" value="${esc((S.signs||[]).join(', '))}" ${ed?'':'disabled'}></label></div>
+  <h4 style="margin:14px 0 6px">Deductions from each bill</h4>
+  <table class="bt bded"><thead><tr><th>Deduction</th><th class="n">%</th><th>On</th>${ed?'<th></th>':''}</tr></thead><tbody>${(S.deds||[]).map((d,i)=>`<tr data-d="${i}"><td><input data-dk="name" style="width:100%;min-width:220px" value="${esc(d.name)}" ${ed?'':'disabled'}></td><td class="n"><input type="number" step="any" min="0" data-dk="pct" value="${d.pct}" style="width:80px" ${ed?'':'disabled'}></td><td><select data-dk="base" ${ed?'':'disabled'}><option value="gross"${d.base==='gross'?' selected':''}>Bill value (before GST)</option><option value="withgst"${d.base==='withgst'?' selected':''}>Bill value + GST</option></select></td>${ed?`<td><button class="lnk" data-ddel="${i}" type="button">Remove</button></td>`:''}</tr>`).join('')}</tbody></table>
+  ${ed?'<button class="btn" id="bdadd" type="button" style="margin-top:8px">+ Add deduction</button>':''}`;
+ $('bimp').hidden=!ed;
+ const tot=it.reduce((s,i)=>s+i.qty*i.rate,0);
+ $('bboq').innerHTML=!it.length?`<div class="bempty">No BOQ items yet.${ed?' Import an Excel/CSV file above, or <button class="lnk" id="badd0" type="button">add an item</button>.':''}</div>`:
+ `<table class="bt"><thead><tr><th>Item</th><th style="min-width:280px">Description</th><th>Unit</th><th class="n">BOQ qty</th><th class="n">Rate (₹)</th><th class="n">Amount (₹)</th><th>Extra item</th><th>Linked activities</th><th class="n">Work done</th><th class="n">Measured</th><th class="n">Billed</th>${ed?'<th></th>':''}</tr></thead><tbody>
+ ${it.map((i,x)=>{const d=itemDone(i),m=mq[i.no]||0,b=bq[i.no]||0,ov=!i.extra&&i.qty&&m>i.qty;const dis=ed?'':'disabled';return `<tr data-i="${x}"${i.extra?' class="bx"':''}>
+  <td><input data-k="no" value="${esc(i.no)}" style="width:64px" ${dis}></td><td><textarea data-k="desc" rows="2" ${dis}>${esc(i.desc)}</textarea></td><td><input data-k="unit" value="${esc(i.unit)}" style="width:60px" ${dis}></td>
+  <td class="n"><input type="number" step="any" data-k="qty" value="${i.qty}" style="width:96px" ${dis}></td><td class="n"><input type="number" step="any" data-k="rate" value="${i.rate}" style="width:96px" ${dis}></td>
+  <td class="n">${INR(i.qty*i.rate)}</td><td style="text-align:center"><input type="checkbox" data-k="extra" ${i.extra?'checked':''} ${dis} aria-label="Extra / non-BOQ item"></td>
+  <td><input data-k="acts" value="${esc(actCodes(i.acts))}" placeholder="e.g. 6.1, 6.2" style="width:110px" ${dis} title="Schedule activity IDs this item belongs to"></td>
+  <td class="n">${d==null?'–':Math.round(d)+'%'}</td><td class="n${ov?' bdev':''}">${QF(m)}${ov?' ▲':''}</td><td class="n">${QF(b)}</td>
+  ${ed?`<td><button class="lnk" data-idel="${x}" type="button"${b?' disabled title="Already billed"':''}>Delete</button></td>`:''}</tr>`}).join('')}
+ </tbody><tfoot><tr><td colspan="5"><b>Total BOQ value</b></td><td class="n"><b>${INR(tot)}</b></td><td colspan="${ed?6:5}"></td></tr></tfoot></table>`;
+ $('bboqact').hidden=!ed;$('bboqsave').disabled=!BILL.boqDirty;$('bboqst').textContent=BILL.boqDirty?'Unsaved changes':''}
+function boqDirty(){BILL.boqDirty=true;$('bboqsave').disabled=false;$('bboqst').textContent='Unsaved changes'}
+function boqRead(){const S={...bSet()};document.querySelectorAll('#bset [data-s]').forEach(i=>{const k=i.dataset.s;S[k]=k==='signs'?i.value.split(',').map(s=>s.trim()).filter(Boolean):i.type==='number'?Number(i.value)||0:i.value});
+ S.deds=[...document.querySelectorAll('#bset tr[data-d]')].map(tr=>({name:tr.querySelector('[data-dk=name]').value.trim(),pct:Number(tr.querySelector('[data-dk=pct]').value)||0,base:tr.querySelector('[data-dk=base]').value})).filter(d=>d.name);
+ BILL.boq.settings=S;
+ document.querySelectorAll('#bboq tr[data-i]').forEach(tr=>{const i=BILL.boq.items[+tr.dataset.i];if(!i)return;tr.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;
+  i[k]=k==='extra'?el.checked:k==='qty'||k==='rate'?Number(el.value)||0:k==='acts'?actIds(el.value):el.value.trim()})})}
+async function boqSave(){boqRead();const nos=BILL.boq.items.map(i=>i.no);const dup=nos.find((n,i)=>nos.indexOf(n)!==i);if(dup){bsay('Item number '+dup+' is used twice – each BOQ item needs a unique number.',true);return}
+ if(BILL.boq.items.some(i=>!i.no)){bsay('Every BOQ item needs an item number.',true);return}
+ try{$('bboqsave').disabled=true;await bapi.put('boq',{items:BILL.boq.items,settings:BILL.boq.settings});bsay('BOQ saved.');await billLoad(true)}catch(e){bsay(e.message,true);$('bboqsave').disabled=false}}
+// --- import
+const HDRMAP={no:/^(item|s\.?\s*no|sl\.?\s*no|sr\.?\s*no|item\s*no|code|dsr|ref)/i,desc:/(desc|particular|item of work|specification|work)/i,unit:/^(unit|uom)/i,qty:/(qty|quantity|quan)/i,rate:/(rate)/i,amt:/(amount|total)/i};
+function parseBoqRows(aoa){let hi=-1,map={};for(let r=0;r<Math.min(aoa.length,25);r++){const m={};(aoa[r]||[]).forEach((c,ci)=>{const s=String(c||'').trim();if(!s)return;for(const k of ['qty','rate','unit','amt','no','desc'])if(m[k]==null&&HDRMAP[k].test(s)){m[k]=ci;break}});
+  if(m.desc!=null&&(m.qty!=null||m.rate!=null)){hi=r;map=m;break}}
+ if(hi<0)throw new Error('Could not find the header row. The sheet needs columns like "Item no.", "Description", "Unit", "Quantity" and "Rate".');
+ const out=[];let last=null;
+ for(let r=hi+1;r<aoa.length;r++){const row=aoa[r]||[];const g=k=>map[k]==null?'':row[map[k]];const desc=String(g('desc')||'').trim(),no=String(g('no')??'').trim(),qty=Number(String(g('qty')).replace(/,/g,'')),rate=Number(String(g('rate')).replace(/,/g,''));
+  if(!desc&&!no)continue;if(/^total/i.test(desc)&&!qty)continue;
+  if((!qty&&!rate)&&last&&!no){last.desc+=' '+desc;continue}// continuation line
+  if(!qty&&!rate){if(desc)last={no:no||'',desc,unit:'',qty:0,rate:0,head:true};continue}
+  const it={no:no||String(out.length+1),desc:(last&&last.head&&!last.no?last.desc+' – ':'')+desc,unit:String(g('unit')||'').trim(),qty:isFinite(qty)?qty:0,rate:isFinite(rate)?rate:0,extra:false,acts:[]};out.push(it);last=it}
+ const seen={};out.forEach(i=>{if(seen[i.no]){seen[i.no]++;i.no=i.no+'.'+seen[i.no]}else seen[i.no]=1});return out}
+async function boqImport(f){if(!window.XLSX){bsay('Excel library still loading – try again in a moment.',true);return}
+ try{const buf=await f.arrayBuffer();const wb=XLSX.read(buf,{type:'array'});let best=null;
+  for(const n of wb.SheetNames){try{const rows=parseBoqRows(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}));if(!best||rows.length>best.rows.length)best={n,rows}}catch(e){}}
+  if(!best||!best.rows.length)throw new Error('No BOQ items found. Check that the sheet has Item no., Description, Unit, Quantity and Rate columns.');
+  const billed=new Set(BILL.mb.filter(e=>e.bill).map(e=>e.item));const keepLinks={};BILL.boq.items.forEach(i=>keepLinks[i.no]=i.acts);
+  best.rows.forEach(i=>{if(keepLinks[i.no])i.acts=keepLinks[i.no]});
+  const lost=[...billed].filter(n=>!best.rows.some(i=>i.no===n));if(lost.length){bsay('Not imported: items '+lost.join(', ')+' are already billed and missing from this file.',true);return}
+  BILL.boq.items=best.rows;BILL.boqDirty=true;drawBoq();bsay(`Imported ${best.rows.length} items from sheet “${best.n}” – review them, then press Save BOQ.`)}
+ catch(e){bsay(e.message,true)}}
+function boqTemplate(){if(!window.XLSX)return;const ws=XLSX.utils.aoa_to_sheet([['Item no.','Description','Unit','Quantity','Rate','Amount'],['1.1','Earth work in excavation by mechanical means in foundation trenches, all kinds of soil','cum',850,245.5,''],['1.2','Providing and laying in position cement concrete 1:4:8 (PCC) in foundation','cum',120,6850,'']]);ws['!cols']=[{wch:10},{wch:70},{wch:8},{wch:12},{wch:12},{wch:14}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'BOQ');XLSX.writeFile(wb,'3Gi_Vista_BOQ_template.xlsx')}
+
+// ================= MEASUREMENT BOOK =================
+const mbStatus=e=>e.bill?`<span class="pill">Billed · ${esc(billNo(billOf(e.bill)||{no:0}))}</span>`:e.checked?`<span class="pill good">Checked</span>`:`<span class="pill warn">Awaiting check</span>`;
+function mbOpts(sel){return '<option value="">Choose BOQ item…</option>'+BILL.boq.items.map(i=>`<option value="${esc(i.no)}"${i.no===sel?' selected':''}>${esc(i.no)} – ${esc(trunc(i.desc,80))} (${esc(i.unit)})${i.extra?' · extra':''}</option>`).join('')}
+function mbRowHtml(r){r=r||{};const v=x=>x==null||x===''||x===0&&r._blank?'':x;return `<tr><td><input data-m="loc" value="${esc(r.loc||'')}" placeholder="e.g. Grid A–C / Y11–Y13"></td>${['nos','l','b','d'].map(k=>`<td class="n"><input type="number" step="any" data-m="${k}" value="${r[k]!=null&&r[k]!==0?r[k]:''}" style="width:78px"></td>`).join('')}<td class="n"><input type="number" step="any" data-m="qty" value="${r.qty!=null?r.qty:''}" style="width:96px" title="Worked out from Nos × L × B × D; type over it for a lump quantity or a deduction"></td><td><button class="lnk" data-mrdel type="button" aria-label="Remove row">✕</button></td></tr>`}
+function mbCalcRow(tr,force){const g=k=>{const v=tr.querySelector(`[data-m=${k}]`).value;return v===''?null:Number(v)};const f=['nos','l','b','d'].map(g).filter(v=>v!=null);const q=tr.querySelector('[data-m=qty]');
+ if(f.length&&(force||!q.dataset.man))q.value=r3(f.reduce((a,b)=>a*b,1))}
+function mbTotal(){let t=0;document.querySelectorAll('#mbrows tr').forEach(tr=>{t+=Number(tr.querySelector('[data-m=qty]').value)||0});const it=itemOf($('mbitem').value);
+ $('mbtot').innerHTML=`Total: <b>${QF(r3(t))} ${esc(it?it.unit:'')}</b>${it?` · ≈ ₹ ${INR(t*it.rate)}`:''}`;
+ const inf=$('mbinfo');if(!it){inf.textContent='';return}const m=qtyMap(e=>e.item===it.no&&e.id!==BILL.edit)[it.no]||0,d=itemDone(it);
+ inf.innerHTML=`BOQ qty <b>${QF(it.qty)} ${esc(it.unit)}</b> @ ₹ ${INR(it.rate)} · measured before <b>${QF(m)}</b> · after this <b>${QF(r3(m+t))}</b>${it.qty?` (${Math.round((m+t)/it.qty*100)}%)`:''}${d!=null?` · schedule progress <b>${Math.round(d)}%</b>`:''}${!it.extra&&it.qty&&m+t>it.qty?' · <span class="bdev">exceeds BOQ – deviation</span>':''}`}
+function mbFormReset(e){BILL.edit=e?e.id:null;$('mbdate').value=e?e.date:TODAY;$('mbitem').innerHTML=mbOpts(e?e.item:'');$('mbref').value=e?e.mbref||'':'';$('mbnote').value=e?e.note||'':'';
+ $('mbrows').innerHTML=(e&&e.rows.length?e.rows:[{}]).map(mbRowHtml).join('');if(e)document.querySelectorAll('#mbrows [data-m=qty]').forEach(q=>q.dataset.man='1');
+ $('mbsave').textContent=e?'Update measurement '+mbNo(e.id):'Save measurement';$('mbcancel').hidden=!e;mbTotal()}
+function drawMb(){const ed=bCan('mb');$('mbform').hidden=!ed||!BILL.boq.items.length;if(ed&&!$('mbitem').options.length)mbFormReset();else if(ed&&!BILL.edit){const v=$('mbitem').value;$('mbitem').innerHTML=mbOpts(v);mbTotal()}
+ const fi=$('mbfi'),fs=$('mbfs');const fv=fi.value;fi.innerHTML='<option value="">All items</option>'+BILL.boq.items.map(i=>`<option value="${esc(i.no)}"${i.no===fv?' selected':''}>${esc(i.no)} – ${esc(trunc(i.desc,50))}</option>`).join('');
+ const L=BILL.mb.filter(e=>(!fi.value||e.item===fi.value)&&(fs.value==='all'||(fs.value==='pend'&&!e.checked&&!e.bill)||(fs.value==='ready'&&e.checked&&!e.bill)||(fs.value==='billed'&&e.bill))).slice().reverse();
+ const ck=bCan('check');$('mbchkall').hidden=!ck||!BILL.mb.some(e=>!e.checked&&!e.bill);
+ $('mblist').innerHTML=!L.length?`<div class="bempty">${BILL.mb.length?'No measurements match the filter.':'No measurements recorded yet.'}</div>`:
+ `<table class="bt"><thead><tr><th>MB no.</th><th>Date</th><th>Item</th><th style="min-width:240px">Description / location</th><th class="n">Qty</th><th>Unit</th><th class="n">Amount (₹)</th><th>Recorded by</th><th>Status</th><th></th></tr></thead><tbody>
+ ${L.map(e=>{const it=itemOf(e.item)||{};const mine=e.user===(ME&&ME.id);const canEd=!e.bill&&(ck||(ed&&mine&&!e.checked));return `<tr><td><b>${esc(mbNo(e.id))}</b>${e.mbref?`<br><small>${esc(e.mbref)}</small>`:''}</td><td>${fmt(e.date)}</td><td>${esc(e.item)}</td>
+ <td>${esc(trunc(it.desc||'',90))}<br><small>${e.rows.map(r=>esc(r.loc||'')+(r.loc?': ':'')+[r.nos,r.l,r.b,r.d].filter(v=>v).map(QF).join(' × ')+' = '+QF(r.qty)).join(' · ')}</small>${e.note?`<br><small><i>${esc(e.note)}</i></small>`:''}</td>
+ <td class="n">${QF(e.qty)}</td><td>${esc(it.unit||'')}</td><td class="n">${INR(e.qty*(it.rate||0))}</td><td>${esc(e.by||'')}${e.checked?`<br><small>✓ ${esc(e.checked.by)}</small>`:''}</td><td>${mbStatus(e)}</td>
+ <td class="bact">${ck&&!e.bill?`<button class="btn sm${e.checked?'':' ok'}" data-mchk="${e.id}" data-v="${e.checked?0:1}" type="button">${e.checked?'Uncheck':'✓ Check'}</button>`:''}${canEd?`<button class="lnk" data-medit="${e.id}" type="button">Edit</button> <button class="lnk" data-mdel="${e.id}" type="button">Delete</button>`:''}</td></tr>`}).join('')}</tbody></table>`}
+async function mbSave(){const item=$('mbitem').value,date=$('mbdate').value;if(!date||!item){bsay('Choose the date and the BOQ item.',true);return}
+ const rows=[...document.querySelectorAll('#mbrows tr')].map(tr=>{const g=k=>Number(tr.querySelector(`[data-m=${k}]`).value)||0;return{loc:tr.querySelector('[data-m=loc]').value.trim(),nos:g('nos'),l:g('l'),b:g('b'),d:g('d'),qty:r3(g('qty'))}}).filter(r=>r.qty||r.loc);
+ if(!rows.length||!rows.some(r=>r.qty)){bsay('Enter at least one measurement row with a quantity.',true);return}
+ const id=BILL.edit||('MB-'+String(Math.max(0,...BILL.mb.map(e=>Number(mbNo(e.id))||0))+1).padStart(4,'0'));
+ try{$('mbsave').disabled=true;await bapi.put('mb/'+id,{date,item,rows,mbref:$('mbref').value.trim(),note:$('mbnote').value.trim()});bsay(`Measurement ${mbNo(id)} saved${bCan('check')?'':' – waiting for the engineer to check it'}.`);BILL.edit=null;await billLoad(true);mbFormReset()}
+ catch(e){bsay(e.message,true)}finally{$('mbsave').disabled=false}}
+
+// ================= RA BILLS =================
+function drawRa(){const ed=bCan('bill');const nextNo=Math.max(0,...BILL.bills.map(b=>b.no))+1;
+ const ready=BILL.mb.filter(e=>e.checked&&!e.bill);
+ $('ranew').hidden=!ed||!BILL.boq.items.length;$('ranewh').textContent='Prepare RA bill '+String(nextNo).padStart(2,'0');if(!$('raupto').value)$('raupto').value=TODAY;if(!$('radate').value)$('radate').value=TODAY;
+ const upto=$('raupto').value;const inc=ready.filter(e=>e.date<=upto);const pend=BILL.mb.filter(e=>!e.checked&&!e.bill&&e.date<=upto).length;
+ $('raprev').innerHTML=`<b>${inc.length}</b> checked measurement${inc.length===1?'':'s'} up to ${fmt(upto)} · ₹ ${INR(inc.reduce((s,e)=>s+e.qty*((itemOf(e.item)||{}).rate||0),0))}${pend?` · <span class="bdev">${pend} not yet checked (will be left out)</span>`:''}`;
+ $('racreate').disabled=!inc.length||BILL.bills.some(b=>b.status==='draft');$('racreate').title=BILL.bills.some(b=>b.status==='draft')?'Finish (submit) or delete the current draft bill first':'';
+ $('ralist').innerHTML=!BILL.bills.length?`<div class="bempty">No RA bills yet.</div>`:`<table class="bt"><thead><tr><th>Bill</th><th>Bill date</th><th>Measured up to</th><th class="n">This bill (₹)</th><th class="n">GST (₹)</th><th class="n">Deductions (₹)</th><th class="n">Net payable (₹)</th><th class="n">Cumulative (₹)</th><th>Status</th><th></th></tr></thead><tbody>
+ ${BILL.bills.map(b=>{const c=billCalc(b);return `<tr${BILL.view===b.id?' class="bsel"':''}><td><b>${billNo(b)}</b>${b.final?' (Final)':''}</td><td>${fmt(b.date)}</td><td>${fmt(b.upto)}</td><td class="n">${INR(c.A)}</td><td class="n">${INR(c.G)}</td><td class="n">${INR(c.totD)}</td><td class="n"><b>${INR(c.net)}</b></td><td class="n">${INR(c.C)}</td><td><span class="pill ${b.status==='certified'?'good':b.status==='submitted'?'':'warn'}">${{draft:'Draft',submitted:'Submitted',certified:'Certified'}[b.status]}</span></td><td><button class="btn sm" data-rview="${b.id}" type="button">${BILL.view===b.id?'Hide':'Open'}</button></td></tr>`}).join('')}</tbody></table>`;
+ drawBill()}
+function drawBill(){const box=$('raview');const b=billOf(BILL.view);if(!b){box.hidden=true;box.innerHTML='';return}box.hidden=false;
+ const c=billCalc(b),S=c.S,ed=bCan('bill')&&(b.status==='draft'||bRole()==='admin');const main=c.rows.filter(r=>!r.extra),extra=c.rows.filter(r=>r.extra);
+ const tr=r=>`<tr${r.devFlag?' class="bdevrow"':''}><td>${esc(r.no)}</td><td>${esc(r.it.desc)}</td><td>${esc(r.it.unit)}</td><td class="n">${r.extra?'–':QF(r.it.qty)}</td><td class="n">${INR(r.rate)}</td><td class="n">${QF(r.pq)}</td><td class="n">${QF(r.tq)}</td><td class="n"><b>${QF(r.cq)}</b></td><td class="n">${INR(r.pa)}</td><td class="n">${INR(r.ta)}</td><td class="n"><b>${INR(r.ca)}</b></td><td class="n">${r.over?`<span class="bdev">+${QF(r.over)} (${r.overPct.toFixed(1)}%)</span>`:''}</td></tr>`;
+ const head=`<thead><tr><th>Item</th><th style="min-width:260px">Description</th><th>Unit</th><th class="n">BOQ qty</th><th class="n">Rate (₹)</th><th class="n">Previous qty</th><th class="n">This bill qty</th><th class="n">Up-to-date qty</th><th class="n">Previous (₹)</th><th class="n">This bill (₹)</th><th class="n">Up-to-date (₹)</th><th class="n">Deviation</th></tr></thead>`;
+ const sub=(L,t)=>`<tr class="bsub"><td colspan="8">${t}</td><td class="n">${INR(L.reduce((s,r)=>s+r.pa,0))}</td><td class="n">${INR(L.reduce((s,r)=>s+r.ta,0))}</td><td class="n">${INR(L.reduce((s,r)=>s+r.ca,0))}</td><td></td></tr>`;
+ const nDev=c.rows.filter(r=>r.devFlag).length;
+ box.innerHTML=`<div class="rahd"><div><h3>${billNo(b)} – ${b.final?'Final bill':'Running account bill'}</h3><p class="note">Bill date ${fmt(b.date)} · measurements up to ${fmt(b.upto)} · ${c.mbs.length} MB entries · prepared by ${esc(b.by||'')}${b.updatedBy&&b.updatedBy!==b.by?' · last change '+esc(b.updatedBy):''}</p></div>
+  <div class="raexp"><button class="btn" data-rpdf type="button">PDF</button><button class="btn" data-rxl type="button">Excel</button></div></div>
+  ${nDev?`<div class="stipwarn" style="display:block;margin:0 0 10px">${nDev} item${nDev>1?'s':''} exceed the BOQ quantity by more than the ${S.devLimit}% deviation limit – a deviation statement / approval is needed before payment.</div>`:''}
+  <div class="panel scroll"><table class="bt bab">${head}<tbody>${main.map(tr).join('')}${sub(main,'Total – BOQ items')}${extra.length?`<tr class="bgrp"><td colspan="12">Extra / substituted items (non-BOQ)</td></tr>${extra.map(tr).join('')}${sub(extra,'Total – extra items')}`:''}</tbody></table></div>
+  <div class="rasum"><table class="bt">
+   <tr><td>Gross value of work done up to date</td><td class="n">${INR(c.C)}</td></tr><tr><td>Less: value paid in previous bills</td><td class="n">${INR(c.P)}</td></tr>
+   <tr class="bsub"><td>(A) Value of work done – this bill</td><td class="n">${INR(c.A)}</td></tr><tr><td>(B) Add GST @ ${S.gst}%</td><td class="n">${INR(c.G)}</td></tr>
+   <tr class="bsub"><td>(C) Total including GST (A + B)</td><td class="n">${INR(c.AG)}</td></tr>
+   ${c.deds.map(d=>`<tr><td>Less: ${esc(d.name)} @ ${d.pct}% of ${d.base==='withgst'?'(C)':'(A)'}</td><td class="n">${INR(d.amt)}</td></tr>`).join('')}
+   <tr><td>Less: mobilisation advance recovery ${ed?`<input type="number" step="any" min="0" id="raadv" value="${b.advRec||0}" style="width:120px">`:''}<br><small>outstanding before this bill ₹ ${INR(c.advOut)}</small></td><td class="n">${INR(c.adv)}</td></tr>
+   <tr><td>Less: other deduction ${ed?`<input id="raoth" type="number" step="any" min="0" value="${b.otherDed||0}" style="width:110px"> <input id="raothn" value="${esc(b.otherDedNote||'')}" placeholder="reason" style="width:160px">`:b.otherDedNote?'– '+esc(b.otherDedNote):''}</td><td class="n">${INR(c.other)}</td></tr>
+   <tr class="bsub"><td>(D) Total deductions</td><td class="n">${INR(c.totD)}</td></tr>
+   <tr class="bnet"><td>Net amount payable (C – D)</td><td class="n">₹ ${INR(c.net)}</td></tr></table>
+   <p class="note"><b>${inWords(c.net)}</b></p></div>
+  <label class="f" style="margin-top:10px">Remarks${ed?`<textarea id="ranote" rows="2">${esc(b.note||'')}</textarea>`:`<div>${esc(b.note||'–')}</div>`}</label>
+  <div class="ctl" style="margin-top:12px">${ed?`<button class="btn" data-rsave type="button">Save changes</button>`:''}
+   ${bCan('bill')&&b.status==='draft'?`<button class="btn pri" data-rstat="submitted" type="button">Submit bill</button>`:''}
+   ${bCan('bill')&&b.status==='submitted'?`<button class="btn pri" data-rstat="certified" type="button">Mark as certified</button><button class="btn" data-rstat="draft" type="button">Back to draft</button>`:''}
+   ${bRole()==='admin'&&b.status==='certified'?`<button class="btn" data-rstat="submitted" type="button">Reopen</button>`:''}
+   ${bCan('bill')&&(b.status==='draft'||bRole()==='admin')?`<button class="btn" data-rdel type="button" style="border-color:var(--crit);color:var(--crit)">Delete bill</button>`:''}</div>`}
+async function billPut(b,ch,msg){const body={...b,...ch};const c=billCalc(body);body.lines=c.rows.map(r=>({no:r.no,qty:r.tq,rate:r.rate}));
+ try{await bapi.put('bills/'+b.id,body);bsay(msg||'Bill saved.');await billLoad(true)}catch(e){bsay(e.message,true)}}
+async function billCreate(){const no=Math.max(0,...BILL.bills.map(b=>b.no))+1,upto=$('raupto').value,id='RA-'+String(no).padStart(2,'0');
+ const mbIds=BILL.mb.filter(e=>e.checked&&!e.bill&&e.date<=upto).map(e=>e.id);if(!mbIds.length){bsay('No checked measurements up to that date.',true);return}
+ const S=bSet();const draft={id,no,date:$('radate').value||TODAY,upto,final:$('rafinal').checked,mbIds,status:'draft',otherDed:0,note:''};
+ const pre=billCalc({...draft,advRec:0});draft.advRec=r2(Math.min(pre.advOut,pre.A*(S.advRec||0)/100));
+ BILL.view=id;await billPut(draft,{},`${id} created as a draft – check it, then submit.`)}
+
+// ---- exports
+function billPDF(b){const J=window.jspdf;if(!J||!J.jsPDF||!(J.jsPDF.API&&J.jsPDF.API.autoTable)){bsay('PDF library still loading – try again in a moment.',true);return}
+ const c=billCalc(b),S=c.S,doc=new J.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210;const rs=v=>INR(v);
+ const hdr=()=>{doc.setFillColor(HDRT.g0);doc.rect(0,0,W,30,'F');doc.setFillColor(HDRT.stripe);doc.rect(0,30,W,0.8,'F');
+  try{doc.addImage(LICURI,'PNG',8,4,20,20)}catch(e){}
+  doc.setTextColor(HDRT.eyebrow);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text('RUNNING ACCOUNT BILL · '+billNo(b)+(b.final?' (FINAL)':''),32,9);
+  doc.setTextColor('#141414');doc.setFontSize(10.5);doc.text(doc.splitTextToSize(S.work||'',W-32-104).slice(0,2),32,15);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor('#5f5a52');doc.text('Licensed to: Srishti Associates, 108, Radhey Shyam Park, Delhi – 110051',32,26);
+  doc.setFontSize(8);doc.setTextColor('#141414');const R=[['Bill date',fmt(b.date)],['Measured up to',fmt(b.upto)],['Agreement',S.agreement||'–'],['Contractor',S.contractor||'–']];R.forEach((x,i)=>{doc.setFont('helvetica','normal');doc.setTextColor('#5f5a52');doc.text(x[0],W-96,8+i*5.5);doc.setFont('helvetica','bold');doc.setTextColor('#141414');doc.text(doc.splitTextToSize(String(x[1]),62)[0],W-70,8+i*5.5)})};
+ const ftr=()=>{const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFillColor('#fff4ea');doc.rect(0,H-11,W,11,'F');doc.setFillColor(HDRT.stripe);doc.rect(0,H-11,W,0.5,'F');try{doc.addImage(LOGOURI,'PNG',6,H-10,9,9)}catch(e){}
+  doc.setFontSize(9);doc.setFont('helvetica','bold');doc.setTextColor('#c2410c');doc.text('3Gi Vista',17,H-5.5);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor('#5f5a52');doc.text('Powered by 3Gi Automation · Project controls software',17,H-2.3);
+  doc.setFontSize(8);doc.setTextColor('#141414');doc.text(`${billNo(b)} · Page ${i} of ${n}`,W/2,H-4.5,{align:'center'});doc.setFont('helvetica','bold');doc.text(`Contact: ${BR.mail} · ${BR.ph}`,W-6,H-4.5,{align:'right'})}};
+ const T=(o)=>doc.autoTable({theme:'grid',margin:{top:36,left:8,right:8,bottom:16},styles:{fontSize:7.2,cellPadding:1.4,lineColor:'#d9d3c8',lineWidth:0.15,textColor:'#141414',valign:'top'},headStyles:{fillColor:'#f6f1ea',textColor:'#141414',fontStyle:'bold',fontSize:7.2},didDrawPage:hdr,...o});
+ const nc=['BOQ qty','Rate (Rs)','Prev qty','This qty','Up-to-date qty','Previous (Rs)','This bill (Rs)','Up-to-date (Rs)','Deviation'];
+ const body=[];const push=L=>L.forEach(r=>body.push([r.no,r.it.desc,r.it.unit,r.extra?'-':QF(r.it.qty),rs(r.rate),QF(r.pq),QF(r.tq),QF(r.cq),rs(r.pa),rs(r.ta),rs(r.ca),r.over?`+${QF(r.over)} (${r.overPct.toFixed(1)}%)`:'']));
+ const sumRow=(L,t)=>body.push([{content:t,colSpan:8,styles:{fontStyle:'bold',halign:'right'}},{content:rs(L.reduce((s,r)=>s+r.pa,0)),styles:{fontStyle:'bold'}},{content:rs(L.reduce((s,r)=>s+r.ta,0)),styles:{fontStyle:'bold'}},{content:rs(L.reduce((s,r)=>s+r.ca,0)),styles:{fontStyle:'bold'}},'']);
+ const main=c.rows.filter(r=>!r.extra),extra=c.rows.filter(r=>r.extra);push(main);sumRow(main,'Total – BOQ items');if(extra.length){body.push([{content:'Extra / substituted items (non-BOQ)',colSpan:12,styles:{fontStyle:'bold',fillColor:'#fbf6ef'}}]);push(extra);sumRow(extra,'Total – extra items')}
+ doc.setFontSize(10);T({head:[['Item','Description','Unit',...nc]],body,startY:36,columnStyles:{0:{cellWidth:12},1:{cellWidth:78},2:{cellWidth:11},...Object.fromEntries([3,4,5,6,7,8,9,10,11].map(i=>[i,{halign:'right'}]))},
+  didParseCell:d=>{if(d.section==='body'&&d.column.index===11&&d.cell.raw)d.cell.styles.textColor='#c8371e'}});
+ const sm=[['Gross value of work done up to date',rs(c.C)],['Less: value paid in previous bills',rs(c.P)],['(A) Value of work done – this bill',rs(c.A)],[`(B) Add GST @ ${S.gst}%`,rs(c.G)],['(C) Total including GST (A + B)',rs(c.AG)],
+  ...c.deds.map(d=>[`Less: ${d.name} @ ${d.pct}% of ${d.base==='withgst'?'(C)':'(A)'}`,rs(d.amt)]),['Less: mobilisation advance recovery',rs(c.adv)],...(c.other?[['Less: other deduction'+(b.otherDedNote?' – '+b.otherDedNote:''),rs(c.other)]]:[]),['(D) Total deductions',rs(c.totD)],['NET AMOUNT PAYABLE (C – D)','Rs '+rs(c.net)]];
+ let y=doc.lastAutoTable.finalY+6;if(y>H-80){doc.addPage();hdr();y=36}
+ T({body:sm,startY:y,margin:{top:36,left:W-8-130,right:8,bottom:16},tableWidth:130,columnStyles:{1:{halign:'right',cellWidth:38}},didParseCell:d=>{if(/^\((A|C|D)\)|NET/.test(d.row.raw[0]))d.cell.styles.fontStyle='bold';if(/^NET/.test(d.row.raw[0]))d.cell.styles.fillColor='#e5f3e1'}});
+ const yS=doc.lastAutoTable.finalY;doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.setTextColor('#141414');doc.text(doc.splitTextToSize(inWords(c.net),W-150),8,y+4);
+ doc.setFont('helvetica','normal');doc.setFontSize(7.6);doc.setTextColor('#3d3a36');
+ const cert=[`Certified that the measurements on which this bill is based were recorded in the measurement book (${c.mbs.length} entries, MB nos. ${c.mbs.map(e=>mbNo(e.id)).join(', ')||'–'}) and checked.`,'Certified that the work has been done according to the specifications and conditions of the contract, and that the rates charged are as per the agreement.',...(b.note?['Remarks: '+b.note]:[])];
+ let yc=y+14;cert.forEach(t=>{const L=doc.splitTextToSize(t,W-150);doc.text(L,8,yc);yc+=L.length*3.6+1.5});
+ const sg=S.signs||[],LW2=W-150-8,cols=2,bw=(LW2-4)/cols,bh=19,rowsN=Math.ceil(sg.length/cols);let ys=yc+4;let pg=doc.getCurrentPageInfo().pageNumber;
+ if(ys+rowsN*(bh+4)>H-16){doc.addPage();hdr();ys=40}
+ sg.forEach((s,i)=>{const x=8+(i%cols)*(bw+4),y0=ys+Math.floor(i/cols)*(bh+4);doc.setDrawColor('#141414');doc.setLineWidth(0.25);doc.rect(x,y0,bw,bh);doc.setFontSize(8);doc.setTextColor('#5f5a52');doc.text(s,x+3,y0+5);doc.setDrawColor('#d9d3c8');doc.line(x+3,y0+13.5,x+bw-3,y0+13.5);doc.setFontSize(6.8);doc.text('Signature & date',x+3,y0+17)});
+ // annex – measurement details
+ doc.addPage();const mb=[];c.rows.forEach(r=>{const E=c.mbs.filter(e=>e.item===r.no);if(!E.length)return;mb.push([{content:`${r.no} – ${r.it.desc}`,colSpan:9,styles:{fontStyle:'bold',fillColor:'#fbf6ef'}}]);
+  E.forEach(e=>e.rows.forEach((x,k)=>mb.push([k?'':mbNo(e.id)+(e.mbref?' / '+e.mbref:''),k?'':fmt(e.date),x.loc||'',x.nos?QF(x.nos):'',x.l?QF(x.l):'',x.b?QF(x.b):'',x.d?QF(x.d):'',QF(x.qty),k?'':(e.checked?e.checked.by:'')])));
+  mb.push([{content:'Total this bill',colSpan:7,styles:{halign:'right',fontStyle:'bold'}},{content:QF(r.tq)+' '+r.it.unit,styles:{fontStyle:'bold'}},''])});
+ doc.setFontSize(10);T({head:[[{content:'ANNEXURE – MEASUREMENT DETAILS',colSpan:9,styles:{fillColor:'#fff4ea',textColor:'#c2410c'}}],['MB no. / ref','Date','Location / description','Nos','L','B','D/H','Quantity','Checked by']],body:mb,startY:36,columnStyles:{2:{cellWidth:90},...Object.fromEntries([3,4,5,6,7].map(i=>[i,{halign:'right'}]))}});
+ ftr();doc.save(`CSTARI_${billNo(b)}_${b.date}.pdf`)}
+function billXL(b){if(!window.XLSX){bsay('Excel library still loading.',true);return}const c=billCalc(b),S=c.S,X=XLSX,wb=X.utils.book_new();
+ wb.Props={Title:'CSTARI – '+billNo(b),Company:'3Gi Automation',Author:'3Gi Vista'};
+ const top=[[`RUNNING ACCOUNT BILL – ${billNo(b)}${b.final?' (FINAL)':''}`],[S.work],['Licensed to: Srishti Associates, 108, Radhey Shyam Park, Delhi – 110051'],[`Agreement: ${S.agreement||'–'}`,'',`Contractor: ${S.contractor||'–'}`],[`Bill date: ${fmt(b.date)}`,'',`Measurements up to: ${fmt(b.upto)}`],[]];
+ const head=['Item','Description','Unit','BOQ qty','Rate (₹)','Previous qty','This bill qty','Up-to-date qty','Previous (₹)','This bill (₹)','Up-to-date (₹)','Excess over BOQ','Excess %'];
+ const rows=[];c.rows.filter(r=>!r.extra).forEach(r=>rows.push([r.no,r.it.desc,r.it.unit,r.it.qty,r.rate,r.pq,r.tq,r.cq,r.pa,r.ta,r.ca,r.over||'',r.over?r2(r.overPct):'']));
+ const ex=c.rows.filter(r=>r.extra);if(ex.length){rows.push([],['','Extra / substituted items (non-BOQ)']);ex.forEach(r=>rows.push([r.no,r.it.desc,r.it.unit,'',r.rate,r.pq,r.tq,r.cq,r.pa,r.ta,r.ca,'','']))}
+ rows.push([],['','Totals','','','','','','',c.P,c.A,c.C]);
+ const sum=[[],['Gross value of work done up to date','',c.C],['Less: value paid in previous bills','',c.P],['(A) Value of work done – this bill','',c.A],[`(B) GST @ ${S.gst}%`,'',c.G],['(C) Total including GST','',c.AG],...c.deds.map(d=>[`Less: ${d.name} @ ${d.pct}%`,'',d.amt]),['Less: mobilisation advance recovery','',c.adv],['Less: other deduction'+(b.otherDedNote?' – '+b.otherDedNote:''),'',c.other],['(D) Total deductions','',c.totD],['NET AMOUNT PAYABLE (C – D)','',c.net],[inWords(c.net)],[],[`Generated by 3Gi Vista · Powered by 3Gi Automation · ${BR.mail} · ${BR.ph}`]];
+ const ws=X.utils.aoa_to_sheet([...top,head,...rows,...sum]);ws['!cols']=[{wch:8},{wch:60},{wch:7},...Array(10).fill({wch:14})];X.utils.book_append_sheet(wb,ws,'Abstract');
+ const mb=[['MB no.','MB ref','Date','BOQ item','Description','Location','Nos','L','B','D/H','Quantity','Unit','Recorded by','Checked by']];
+ c.mbs.forEach(e=>{const it=itemOf(e.item)||{};e.rows.forEach(x=>mb.push([mbNo(e.id),e.mbref||'',e.date,e.item,it.desc||'',x.loc,x.nos||'',x.l||'',x.b||'',x.d||'',x.qty,it.unit||'',e.by||'',e.checked?e.checked.by:'']))});
+ const w2=X.utils.aoa_to_sheet(mb);w2['!cols']=[{wch:8},{wch:10},{wch:11},{wch:8},{wch:50},{wch:28},...Array(5).fill({wch:9}),{wch:7},{wch:16},{wch:16}];X.utils.book_append_sheet(wb,w2,'Measurements');
+ X.writeFile(wb,`CSTARI_${billNo(b)}_${b.date}.xlsx`)}
+
+// ================= events =================
+(function billWire(){const root=$('billing');if(!root)return;
+ $('btabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;BILL.tab=b.dataset.t;billDraw()});
+ root.addEventListener('input',e=>{if(e.target.closest('#bset')||e.target.closest('#bboq'))boqDirty();
+  const tr=e.target.closest('#mbrows tr');if(tr){if(e.target.dataset.m==='qty')e.target.dataset.man=e.target.value?'1':'';else mbCalcRow(tr);mbTotal()}
+  if(e.target.id==='raupto')drawRa()});
+ root.addEventListener('change',e=>{if(e.target.id==='mbitem')mbTotal();if(e.target.id==='mbfi'||e.target.id==='mbfs')drawMb();if(e.target.id==='bfile'&&e.target.files[0]){boqImport(e.target.files[0]);e.target.value=''}});
+ root.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='bboqsave')return boqSave();if(t.id==='btpl')return boqTemplate();if(t.id==='bfilebtn')return $('bfile').click();
+  if(t.id==='bdadd'){boqRead();BILL.boq.settings.deds=[...(bSet().deds||[]),{name:'',pct:0,base:'gross'}];drawBoq();boqDirty();return}
+  if(t.dataset.ddel!=null){boqRead();const d=bSet().deds.slice();d.splice(+t.dataset.ddel,1);BILL.boq.settings.deds=d;drawBoq();boqDirty();return}
+  if(t.id==='badd'||t.id==='badd0'){boqRead();const n=BILL.boq.items.length;BILL.boq.items.push({no:String(n+1),desc:'',unit:'',qty:0,rate:0,extra:t.dataset.extra==='1',acts:[]});drawBoq();boqDirty();return}
+  if(t.id==='baddx'){boqRead();BILL.boq.items.push({no:'EX-'+(BILL.boq.items.filter(i=>i.extra).length+1),desc:'',unit:'',qty:0,rate:0,extra:true,acts:[]});drawBoq();boqDirty();return}
+  if(t.dataset.idel!=null){boqRead();BILL.boq.items.splice(+t.dataset.idel,1);drawBoq();boqDirty();return}
+  if(t.id==='bboqundo'){BILL.boqDirty=false;await billLoad(true);return}
+  if(t.id==='mbaddrow'){$('mbrows').insertAdjacentHTML('beforeend',mbRowHtml({}));return}
+  if(t.dataset.mrdel!=null){const tr=t.closest('tr');if($('mbrows').children.length>1)tr.remove();else tr.querySelectorAll('input').forEach(i=>{i.value='';delete i.dataset.man});mbTotal();return}
+  if(t.id==='mbsave')return mbSave();if(t.id==='mbcancel'){BILL.edit=null;mbFormReset();return}
+  if(t.dataset.medit){const m=BILL.mb.find(x=>x.id===t.dataset.medit);if(m){mbFormReset(m);$('mbform').scrollIntoView({behavior:'smooth',block:'start'})}return}
+  if(t.dataset.mdel){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Confirm delete';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Delete'}},3500);return}
+   try{await bapi.del('mb/'+t.dataset.mdel);bsay('Measurement deleted.');await billLoad(true)}catch(x){bsay(x.message,true)}return}
+  if(t.dataset.mchk){try{t.disabled=true;await bapi.post('mb/'+t.dataset.mchk+'/check',{ok:t.dataset.v==='1'});await billLoad(true)}catch(x){bsay(x.message,true);t.disabled=false}return}
+  if(t.id==='mbchkall'){const L=BILL.mb.filter(x=>!x.checked&&!x.bill);if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent=`Check all ${L.length} – confirm`;setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Check all awaiting'}},3500);return}
+   try{t.disabled=true;for(const x of L)await bapi.post('mb/'+x.id+'/check',{ok:true});bsay(`${L.length} measurements checked.`);await billLoad(true)}catch(x){bsay(x.message,true)}return}
+  if(t.id==='racreate')return billCreate();
+  if(t.dataset.rview){BILL.view=BILL.view===t.dataset.rview?null:t.dataset.rview;drawRa();if(BILL.view)$('raview').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const b=billOf(BILL.view);if(!b)return;
+  const ch=()=>({advRec:$('raadv')?Number($('raadv').value)||0:b.advRec,otherDed:$('raoth')?Number($('raoth').value)||0:b.otherDed,otherDedNote:$('raothn')?$('raothn').value.trim():b.otherDedNote,note:$('ranote')?$('ranote').value.trim():b.note});
+  if(t.dataset.rsave!=null)return billPut(b,ch());
+  if(t.dataset.rstat)return billPut(b,{...ch(),status:t.dataset.rstat},{submitted:'Bill submitted – its measurements are now locked.',certified:'Bill marked as certified.',draft:'Bill moved back to draft.'}[t.dataset.rstat]);
+  if(t.dataset.rpdf!=null)return billPDF(b);if(t.dataset.rxl!=null)return billXL(b);
+  if(t.dataset.rdel!=null){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Confirm – delete '+billNo(b);setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Delete bill'}},3500);return}
+   try{await bapi.del('bills/'+b.id);BILL.view=null;bsay(billNo(b)+' deleted – its measurements are free to bill again.');await billLoad(true)}catch(x){bsay(x.message,true)}}
+ });
+})();
+
+// ================= SITE PHOTOS ON DAILY REPORTS (3Gi Vista) =================
+const PHS={list:[],loaded:false,urls:{},busy:0,lb:null};
+const phCan=()=>!!(ME&&['admin','planner','site'].includes(ME.role));
+const phMine=p=>ME&&(p.user===ME.id||['admin','planner'].includes(ME.role));
+const phOf=d=>PHS.list.filter(p=>p.date===d);
+const phTime=s=>{if(!s)return '';const d=new Date(s);return isNaN(d)?'':d.toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',','')};
+async function phLoad(force){if(!TOKEN||(PHS.loaded&&!force))return;try{const o=await apiFetch('/api/photos');PHS.list=o.photos||[];PHS.drive=!!o.drive;PHS.loaded=true;phDraw();clearTimeout(PHS.poll);if(PHS.list.some(p=>p.drive==='pending'))PHS.poll=setTimeout(()=>phLoad(true),20000);try{drawLog()}catch(e){}}catch(e){const s=$('phst');if(s){s.textContent='Photos could not be loaded: '+e.message;s.style.color='var(--crit)'}}}
+async function phUrl(id,thumb){const k=id+(thumb?'t':'');if(PHS.urls[k])return PHS.urls[k];
+ const r=await fetch('/api/photos/file/'+id+(thumb?'?t=1':''),{headers:authH()});if(!r.ok)throw new Error('HTTP '+r.status);const u=URL.createObjectURL(await r.blob());PHS.urls[k]=u;return u}
+function phFill(root){(root||document).querySelectorAll('img[data-phid]:not([src])').forEach(async im=>{try{im.src=await phUrl(im.dataset.phid,im.dataset.full?0:1)}catch(e){im.alt='Photo unavailable'}})}
+const phActOpts=sel=>'<option value="">Activity (optional)</option>'+A.filter(a=>a.dur).map(a=>`<option value="${a.id}"${String(a.id)===String(sel)?' selected':''}>${esc(lbl(a.id))} – ${esc(trunc(a.name,48))}</option>`).join('');
+function phDraw(){const box=$('phgrid');if(!box)return;const d=$('fd').value||TODAY,L=phOf(d),can=phCan();
+ $('phhd').textContent=`Site photos – ${fmt(d)}`;if(PHS.loaded)$('phnote').textContent=PHS.drive?'Photos are saved straight away for the date above – stamped with project, date, time and your name – and stored in the project\'s Google Drive folder.':'Photos are saved straight away for the date above, stamped with project, date, time and your name. They are kept on the project server and will be copied to Google Drive automatically once Drive is connected.';$('phadd').hidden=!can;$('phnote').hidden=!can;
+ box.innerHTML=L.length?L.map(p=>`<figure class="phc" data-p="${p.id}"><button type="button" class="phth" data-phopen="${p.id}" aria-label="Open photo"><img data-phid="${p.id}" alt="${esc(p.cap||'Site photo')}"></button>
+  <figcaption>${phMine(p)&&can?`<input class="phcap" data-phcap="${p.id}" value="${esc(p.cap||'')}" maxlength="300" placeholder="Caption, e.g. Pile cap PC7 reinforcement"><select data-phact="${p.id}">${phActOpts(p.act)}</select>`:`<b>${esc(p.cap||'')}</b>${p.act&&by[p.act]?`<small>${esc(lbl(+p.act))} – ${esc(trunc(by[p.act].name,40))}</small>`:''}`}
+  <small>${esc(p.by||'')} · ${phTime(p.taken||p.at)}</small>${p.drive==='saved'?`<small class="phdrv ok">☁ Saved in Google Drive${p.driveUrl&&ME&&ME.role==='admin'?` · <a href="${esc(p.driveUrl)}" target="_blank" rel="noopener">open</a>`:''}</small>`:p.drive==='pending'?'<small class="phdrv">⏳ Sending to Google Drive…</small>':''}${phMine(p)&&can?`<button type="button" class="lnk" data-phdel="${p.id}">Delete</button>`:''}</figcaption></figure>`).join(''):`<div class="note" style="margin:0">${can?'No photos for this date yet. Add photos of the work done today – they are stamped with the date, time and your name.':'No photos for this date.'}</div>`;
+ phFill(box)}
+// ---- resize, stamp and compress in the browser before upload
+function phLoadImg(file){return new Promise((ok,no)=>{if(window.createImageBitmap){createImageBitmap(file,{imageOrientation:'from-image'}).then(ok).catch(()=>fb())}else fb();
+ function fb(){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Not an image: '+file.name));im.src=u}})}
+async function phPrep(file,date){const im=await phLoadImg(file);const w0=im.width,h0=im.height,s=Math.min(1,1600/Math.max(w0,h0)),W=Math.round(w0*s),H=Math.round(h0*s);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);
+ const taken=new Date(file.lastModified||Date.now());const fs=Math.max(13,Math.round(W*0.018)),bh=Math.round(fs*2.1);
+ x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-bh,W,bh);x.fillStyle='#fff';x.font=`600 ${fs}px Arial,sans-serif`;x.textBaseline='middle';
+ const left=`CSTARI Auditorium, Kolkata · Daily report ${fmt(date)}`,right=`${taken.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',','')} · ${(ME&&ME.name)||''}`;
+ x.textAlign='left';x.fillText(left,fs*0.7,H-bh/2);x.textAlign='right';if(x.measureText(left+right).width+fs*3<W)x.fillText(right,W-fs*0.7,H-bh/2);else{x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,H-bh*2,W,bh);x.fillStyle='#fff';x.fillText(right,W-fs*0.7,H-bh*1.5)}
+ let q=0.82,img=c.toDataURL('image/jpeg',q);while(img.length>4_800_000&&q>0.4){q-=0.1;img=c.toDataURL('image/jpeg',q)}
+ const ts=Math.min(1,360/Math.max(W,H)),t=document.createElement('canvas');t.width=Math.round(W*ts);t.height=Math.round(H*ts);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
+ return {img:img.split(',')[1],thumb:t.toDataURL('image/jpeg',0.75).split(',')[1],w:W,h:H,taken:taken.toISOString()}}
+async function phUpload(files){const d=$('fd').value||TODAY;const st=$('phst');let ok=0,bad=[];const L=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));
+ if(!L.length){st.textContent='Choose image files (JPG or PNG).';st.style.color='var(--crit)';return}
+ $('phadd').disabled=true;
+ for(let i=0;i<L.length;i++){st.style.color='var(--mut)';st.textContent=`Uploading photo ${i+1} of ${L.length}…`;
+  try{const b=await phPrep(L[i],d);const o=await apiFetch('/api/photos/'+d,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});PHS.list.push(o.photo);ok++;phDraw()}
+  catch(e){bad.push(L[i].name+': '+e.message)}}
+ $('phadd').disabled=false;clearTimeout(PHS.poll);PHS.poll=setTimeout(()=>phLoad(true),8000);st.textContent=`${ok} photo${ok===1?'':'s'} added for ${fmt(d)}.`+(bad.length?' Not added – '+bad.join('; '):'');st.style.color=bad.length?'var(--crit)':'#1f7a4f';try{drawLog()}catch(e){}}
+// ---- viewer
+function phOpen(id){const p=PHS.list.find(x=>x.id===id);if(!p)return;const L=phOf(p.date);PHS.lb={L,i:L.indexOf(p)};phShow();$('phlb').hidden=false;document.body.style.overflow='hidden';$('phlbx').focus()}
+async function phShow(){const {L,i}=PHS.lb,p=L[i];const im=$('phlbi');im.removeAttribute('src');im.alt=p.cap||'Site photo';
+ $('phlbc').innerHTML=`<b>${esc(p.cap||'Site photo')}</b>${p.act&&by[p.act]?` · ${esc(lbl(+p.act))} ${esc(by[p.act].name)}`:''}<br><small>Daily report ${fmt(p.date)} · ${esc(p.by||'')} · ${phTime(p.taken||p.at)} · ${i+1} of ${L.length}</small>`;
+ $('phlbp').disabled=i===0;$('phlbn').disabled=i===L.length-1;
+ try{const u=await phUrl(p.id,0);if(PHS.lb&&PHS.lb.L[PHS.lb.i]===p){im.src=u;const a=$('phlbd');a.href=u;a.download=`CSTARI_${p.date}_${p.id}.jpg`}}catch(e){$('phlbc').insertAdjacentHTML('beforeend','<br><small style="color:#fca5a5">Could not load the photo.</small>')}}
+function phClose(){$('phlb').hidden=true;document.body.style.overflow='';PHS.lb=null}
+// ---- log column
+function phLogCell(date){const L=phOf(date);if(!L.length)return '';return `<div class="phlog">${L.slice(0,3).map(p=>`<button type="button" data-phopen="${p.id}" aria-label="Open photo"><img data-phid="${p.id}" alt="${esc(p.cap||'Site photo')}"></button>`).join('')}${L.length>3?`<button type="button" class="phmore" data-phopen="${L[3].id}">+${L.length-3}</button>`:''}</div>`}
+(function phWire(){const box=$('phbox');if(!box)return;
+ $('phadd').addEventListener('click',()=>$('phfile').click());$('phcam').addEventListener('click',()=>$('phcamf').click());
+ ['phfile','phcamf'].forEach(k=>$(k).addEventListener('change',e=>{if(e.target.files.length)phUpload(e.target.files);e.target.value=''}));
+ $('fd').addEventListener('change',phDraw);
+ document.addEventListener('click',async e=>{const o=e.target.closest('[data-phopen]');if(o){e.preventDefault();phOpen(o.dataset.phopen);return}
+  const d=e.target.closest('[data-phdel]');if(d){if(d.dataset.arm!=='1'){d.dataset.arm='1';d.textContent='Confirm delete';setTimeout(()=>{if(d.isConnected){d.dataset.arm='';d.textContent='Delete'}},3500);return}
+   try{await apiFetch('/api/photos/'+d.dataset.phdel,{method:'DELETE'});PHS.list=PHS.list.filter(x=>x.id!==d.dataset.phdel);phDraw();try{drawLog()}catch(x){}}catch(x){$('phst').textContent=x.message;$('phst').style.color='var(--crit)'}}});
+ const upd=async(id,ch)=>{try{await apiFetch('/api/photos/'+id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(ch)});Object.assign(PHS.list.find(x=>x.id===id)||{},ch);$('phst').textContent='Saved.';$('phst').style.color='#1f7a4f'}catch(x){$('phst').textContent=x.message;$('phst').style.color='var(--crit)'}};
+ box.addEventListener('change',e=>{const c=e.target.closest('[data-phcap]');if(c)upd(c.dataset.phcap,{cap:c.value.trim()});const a=e.target.closest('[data-phact]');if(a)upd(a.dataset.phact,{act:a.value})});
+ $('phlbx').addEventListener('click',phClose);$('phlb').addEventListener('click',e=>{if(e.target.id==='phlb')phClose()});
+ $('phlbp').addEventListener('click',()=>{if(PHS.lb.i>0){PHS.lb.i--;phShow()}});$('phlbn').addEventListener('click',()=>{if(PHS.lb.i<PHS.lb.L.length-1){PHS.lb.i++;phShow()}});
+ document.addEventListener('keydown',e=>{if(!PHS.lb)return;if(e.key==='Escape')phClose();if(e.key==='ArrowLeft')$('phlbp').click();if(e.key==='ArrowRight')$('phlbn').click()});
+ new MutationObserver(()=>phFill($('lg'))).observe($('lg'),{childList:true,subtree:true});
+})();
+
 
 // ================= PAGES (one section per tab) =================
 (()=>{const g=$('gantt');if(g&&!$('ganttpg')){const sec=document.createElement('section');sec.className='band';sec.id='ganttpg';const inn=document.createElement('div');inn.className='in';sec.appendChild(inn);$('dash').after(sec);inn.appendChild(g);g.querySelector('h2')&&(g.querySelector('h2').style.marginTop='0')}})();
-const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',editor:'editor',users:'users'};
+const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',billing:'billing',editor:'editor',users:'users'};
 function showPage(h,scroll){let key=PAGES[h]?h:'dash';if(window.pageAllowed&&!window.pageAllowed(key))key='dash';const sid=PAGES[key];Object.values(PAGES).forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('pgoff',id!==sid);el.classList.toggle('pgon',id===sid)});
  document.querySelectorAll('nav.sec a[href^="#"]').forEach(a=>{const on=a.getAttribute('href')==='#'+key&&!a.classList.contains('xl');a.classList.toggle('cur',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scroll!==false)window.scrollTo({top:0,behavior:'instant'});
- requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}}catch(e){}});
+ requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}else if(key==='billing'){billLoad()}}catch(e){}});
  const t=document.title.split(' · ')[0];const lbl=document.querySelector(`nav.sec a[href="#${key}"]:not(.xl)`);document.title=t+(lbl&&key!=='dash'?' · '+lbl.textContent:'')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!PAGES[h])return;e.preventDefault();if(location.hash!=='#'+h){try{history.pushState(null,'','#'+h)}catch(_){} }showPage(h)});
 window.addEventListener('popstate',()=>showPage(location.hash.slice(1)));window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
