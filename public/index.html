@@ -1309,7 +1309,7 @@ mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
 const ROLE_LBL={admin:'Admin',planner:'Planner / PM',site:'Site engineer',client:'Client (CPWD) / viewer'};
-const PAGE_ROLES={dash:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:'*',entry:['admin','planner','site'],forecast:['admin','planner','client'],editor:['admin','planner'],users:['admin']};
+const PAGE_ROLES={dash:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:['admin','planner','site'],entry:['admin','planner','site'],forecast:['admin','planner'],editor:['admin','planner'],users:['admin']};
 function pageAllowed(k){const r=PAGE_ROLES[k];if(!r)return true;let rest;try{rest=REST}catch(e){return true}if(!rest)return k!=='users';if(!ME)return false;return r==='*'||r.includes(ME.role)}
 window.pageAllowed=pageAllowed;
 function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{drawStip()}catch(e){}
