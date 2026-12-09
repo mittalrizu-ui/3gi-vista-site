@@ -304,7 +304,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div></header>
 
 <nav class="sec" aria-label="Sections"><div class="in">
-<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#billing">RA bills &amp; MB</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
+<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
 <a class="xl" href="#reports" style="display:inline-flex;align-items:center;opacity:1;border:0;padding:0 14px">Word &amp; Excel reports</a></div></nav>
 
 <section class="band" id="dash"><div class="in">
@@ -419,7 +419,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <div class="panel scroll"><table class="stack" id="rg"></table></div>
 </div></section>
 
-<section class="band" id="billing" style="padding-top:0"><div class="in">
+<section class="band" id="billing" hidden style="display:none;padding-top:0"><div class="in">
 <h2>RA bills &amp; measurement book</h2><p class="lede">Upload the BOQ once, record measurements in the MB as work is done, and turn checked measurements into a running account bill – previous, this-bill and up-to-date quantities, deviations, GST and deductions worked out for you.</p>
 <div class="bkpis" id="bkpi"></div>
 <div class="btabs" id="btabs" role="tablist"><button type="button" role="tab" data-t="boq">BOQ</button><button type="button" role="tab" data-t="mb">Measurement book</button><button type="button" role="tab" data-t="ra">RA bills</button></div>
@@ -1309,7 +1309,7 @@ mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
 const ROLE_LBL={admin:'Admin',planner:'Planner / PM',site:'Site engineer',client:'Client (CPWD) / viewer'};
-const PAGE_ROLES={dash:'*',billing:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:'*',entry:['admin','planner','site'],forecast:['admin','planner','client'],editor:['admin','planner'],users:['admin']};
+const PAGE_ROLES={dash:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:'*',entry:['admin','planner','site'],forecast:['admin','planner','client'],editor:['admin','planner'],users:['admin']};
 function pageAllowed(k){const r=PAGE_ROLES[k];if(!r)return true;let rest;try{rest=REST}catch(e){return true}if(!rest)return k!=='users';if(!ME)return false;return r==='*'||r.includes(ME.role)}
 window.pageAllowed=pageAllowed;
 function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{drawStip()}catch(e){}
@@ -1721,7 +1721,7 @@ function phLogCell(date){const L=phOf(date);if(!L.length)return '';return `<div 
 
 // ================= PAGES (one section per tab) =================
 (()=>{const g=$('gantt');if(g&&!$('ganttpg')){const sec=document.createElement('section');sec.className='band';sec.id='ganttpg';const inn=document.createElement('div');inn.className='in';sec.appendChild(inn);$('dash').after(sec);inn.appendChild(g);g.querySelector('h2')&&(g.querySelector('h2').style.marginTop='0')}})();
-const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',billing:'billing',editor:'editor',users:'users'};
+const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',editor:'editor',users:'users'};
 function showPage(h,scroll){let key=PAGES[h]?h:'dash';if(window.pageAllowed&&!window.pageAllowed(key))key='dash';const sid=PAGES[key];Object.values(PAGES).forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('pgoff',id!==sid);el.classList.toggle('pgon',id===sid)});
  document.querySelectorAll('nav.sec a[href^="#"]').forEach(a=>{const on=a.getAttribute('href')==='#'+key&&!a.classList.contains('xl');a.classList.toggle('cur',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scroll!==false)window.scrollTo({top:0,behavior:'instant'});
