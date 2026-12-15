@@ -87,7 +87,7 @@ svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.draw{min-height:300px}}
 @media print{nav.sec,.ctl,#entry,.prt,#reports{display:none}.gw{max-height:none}}
 .mdbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);margin-bottom:12px}
-.mdtabs{display:flex;gap:0}.mdt{min-height:46px;padding:0 20px;border:1px solid var(--ink);border-bottom:0;background:var(--soft);font-weight:700;cursor:pointer;margin-right:-1px}.mdt.on{background:var(--ink);color:#fff}
+.mdvp.ren{height:auto!important;min-height:0!important;aspect-ratio:1080/603}.mdren{margin:0;position:absolute;inset:0;background:#0f1215;display:flex;align-items:center;justify-content:center}.mdren[hidden]{display:none}.mdren img{width:100%;height:100%;object-fit:contain;display:block}.mdren figcaption{position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:6px 10px;border-radius:8px}.mdtabs{display:flex;gap:0}.mdt{min-height:46px;padding:0 20px;border:1px solid var(--ink);border-bottom:0;background:var(--soft);font-weight:700;cursor:pointer;margin-right:-1px}.mdt.on{background:var(--ink);color:#fff}
 .mdseg{display:flex;margin-bottom:8px}.mdv{min-height:40px;min-width:56px;border:1px solid var(--ink);background:#fff;font-weight:700;cursor:pointer;margin-left:-1px}.mdv.on{background:var(--ink);color:#fff}
 .mdtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px;min-height:44px}
 .mdtools .btn{min-height:38px;padding:0 12px;font-size:14px}.mdtools label.ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:38px;padding:0 10px;border:1px solid var(--rule);background:#fff;cursor:pointer}
@@ -333,7 +333,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 <section class="band" id="model" style="padding-top:0"><div class="in">
 <h2>Drawings, pile layout &amp; 3D model</h2><p class="lede">The revised working drawings (23-Jul-2026) and the pile layout, in 2D and 3D. Pick a pile cap to see its piles and record when each pile and the cap are cast. The 3D building is coloured by the progress recorded against the programme.</p>
 <div class="mdbar">
- <div class="mdtabs" role="tablist" aria-label="Drawing set"><button role="tab" class="mdt on" data-mt="piles" aria-selected="true" type="button">Piles &amp; pile caps</button><button role="tab" class="mdt" data-mt="layout" aria-selected="false" type="button">Building layout</button></div>
+ <div class="mdtabs" role="tablist" aria-label="Drawing set"><button role="tab" class="mdt on" data-mt="piles" aria-selected="true" type="button">Piles &amp; pile caps</button><button role="tab" class="mdt" data-mt="layout" aria-selected="false" type="button">Building layout</button><button role="tab" class="mdt" data-mt="render" aria-selected="false" type="button">Rendering</button></div>
  <div class="mdseg" role="group" aria-label="View"><button class="mdv on" data-mv="2d" type="button">2D</button><button class="mdv" data-mv="3d" type="button">3D</button></div>
 </div>
 <div class="mdtools" id="mdtools"></div>
@@ -341,6 +341,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
  <div class="mdvp panel" id="mdvp">
   <div class="mdpz" id="mdpz2"><div class="mdpzc" id="mdpzc"></div></div>
   <div class="md3" id="md3" hidden></div>
+  <figure class="mdren" id="mdren" hidden><img src="assets/render-cstari.jpg" alt="Architectural rendering of the CSTARI 200-seat auditorium, front view"><figcaption>Architectural rendering – front view (artist's impression)</figcaption></figure>
   <div class="mdzoom" id="mdzoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit to view">⤢</button></div>
   <div class="mdhint" id="mdhint"></div>
   <div class="mdtip" id="mdtip" hidden></div>
@@ -1116,7 +1117,7 @@ const BG={out:[[25,5278],[24943,5278],[31768,11097],[31768,39722],[19787,39722],
  hall:[[14632,30884],[28257,30884],[28257,22832],[15123,9771],[7021,9771],[7021,23273]],
  C:[9231,27692],stageR:5100,stageA:[-117.2,27.2],rows:[9000,10000,11000,12000,13000,14000,15000],rowLv:[.9,1.35,1.8,2.25,2.7,3.15,3.6],blocks:[[-40,-3],[-87,-50]],
  canopy:[[24943,5278],[23249,-500],[30025,-500],[37900,7463],[37900,14251],[31768,11097]]};
-let PS={},mdTab='piles',mdView='2d',mdSel=null,mdTypeOff=new Set(),mdUnder=false,mdSheet=0,mdPileL=15,mdProg=true;
+let PS={},mdTab='piles',mdView='2d',mdSel=null,mdTypeOff=new Set(),mdUnder=false,mdSheet=0,mdPileL=15,mdProg=true,mdFinal=false;
 const LY={piles:false,cols:true,walls:true,seats:true,roof:true,grid:true};
 const capC=c=>{const n=c.p.length;return [c.p.reduce((s,p)=>s+p[0],0)/n,c.p.reduce((s,p)=>s+p[1],0)/n]};
 function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
@@ -1181,18 +1182,19 @@ function mdTools(){const t=$('mdtools');let h='';
   if(mdView==='2d')h+=`<label class="ck"><input type="checkbox" id="mdund2" ${mdUnder?'checked':''}> Original drawing underneath</label>`;
   else h+=`<label class="ck">Pile length <input type="number" id="mdpl" min="5" max="40" step="0.5" value="${mdPileL}" style="width:68px;flex:none;font-size:14px"> m</label><button class="btn" type="button" data-cam="iso">3D view</button><button class="btn" type="button" data-cam="top">Plan</button>`}
  else if(mdView==='2d'){h+=SHEETS.map((s,i)=>`<button type="button" class="btn${i===mdSheet?' on':''}" data-sh="${i}">${s[1]}</button>`).join('')}
- else{h+=[['walls','Walls & glazing'],['cols','Columns'],['seats','Seating & stage'],['roof','Roof & canopy'],['piles','Piles & caps'],['grid','Grid']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ly="${k}" ${LY[k]?'checked':''}> ${l}</label>`).join('')+`<label class="ck"><input type="checkbox" id="mdprog" ${mdProg?'checked':''}> Colour by progress</label><button class="btn" type="button" data-cam="iso">3D view</button><button class="btn" type="button" data-cam="top">Plan</button>`}
+ else{h+=[['walls','Walls & glazing'],['cols','Columns'],['seats','Seating & stage'],['roof','Roof & canopy'],['piles','Piles & caps'],['grid','Grid']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ly="${k}" ${LY[k]?'checked':''}> ${l}</label>`).join('')+`<label class="ck"><input type="checkbox" id="mdprog" ${mdProg?'checked':''}> Colour by progress</label><button class="btn" type="button" data-cam="iso">3D view</button><button class="btn" type="button" data-cam="top">Plan</button>`;
+  h=`<div class="mdseg" role="group" aria-label="3D style" style="margin-right:6px"><button type="button" class="mdv${mdFinal?'':' on'}" data-fin="0">Progress view</button><button type="button" class="mdv${mdFinal?' on':''}" data-fin="1">Final view (rendered)</button></div>`+(mdFinal?`<button class="btn" type="button" data-cam="front">Front</button><button class="btn" type="button" data-cam="iso">Aerial</button><button class="btn" type="button" data-cam="side">Side</button><button class="btn" type="button" data-cam="inside">Inside (from seats)</button><button class="btn" type="button" data-cam="stage">Inside (from stage)</button><button class="btn" type="button" id="mdspin" aria-pressed="${!!M3.spin}">${M3.spin?'Stop turning':'Turn around'}</button>`:h)}
  t.innerHTML=h;
  const q=$('mdq');if(q)q.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=q.value.trim().toUpperCase().replace(/^C?/,'C');const c=MD.caps.find(x=>x.id.toUpperCase()===v);if(c){mdSelect(c.id,true);q.setCustomValidity('')}else{q.setCustomValidity('No pile cap '+v);q.reportValidity()}});
  const u=$('mdund2');if(u)u.addEventListener('change',()=>{mdUnder=u.checked;paintPiles2D()});
  const pl=$('mdpl');if(pl)pl.addEventListener('change',()=>{const v=+pl.value;if(isFinite(v)&&v>=5&&v<=40){mdPileL=v;if(M3.ok)md3Piles()}});
  const pr=$('mdprog');if(pr)pr.addEventListener('change',()=>{mdProg=pr.checked;md3Paint()})}
-$('mdtools').addEventListener('click',e=>{const ty=e.target.closest('[data-ty]'),sh=e.target.closest('[data-sh]'),cam=e.target.closest('[data-cam]');
+$('mdtools').addEventListener('click',e=>{const fin=e.target.closest('[data-fin]');if(fin){mdFinal=fin.dataset.fin==='1';M3.spin=false;md3Final();mdTools();mdSide();md3Cam(mdFinal?'front':'iso');return}if(e.target.closest('#mdspin')){M3.spin=!M3.spin;if(M3.ctl){M3.ctl.autoRotate=M3.spin;M3.ctl.autoRotateSpeed=0.8}mdTools();return}const ty=e.target.closest('[data-ty]'),sh=e.target.closest('[data-sh]'),cam=e.target.closest('[data-cam]');
  if(ty){const k=ty.dataset.ty;mdTypeOff.has(k)?mdTypeOff.delete(k):mdTypeOff.add(k);mdTools();paintPiles2D();md3Paint()}
  if(sh){mdSheet=+sh.dataset.sh;mdShow()}if(cam)md3Cam(cam.dataset.cam)});
 $('mdtools').addEventListener('change',e=>{const l=e.target.closest('[data-ly]');if(l){LY[l.dataset.ly]=l.checked;md3Layers();if(l.dataset.ly==='piles')mdSide()}});
 function actP(id){if(!ST)return 0;if(ST[id])return Math.round(ST[id].p);if(SUMS&&SUMS[id])return Math.round(sumPct(SUMS[id],ST));return 0}
-function mdSide(){const sd=$('mdside');const {p,cp}=pileTot();let h='';
+function mdSide(){if(mdFinal&&mdTab==='layout'&&mdView==='3d'){$('mdside').innerHTML=`<div class="mdcard"><div class="k">Final view</div><h3>The finished auditorium</h3><p class="note" style="margin:0 0 10px">How the completed building will look – cream façade, slate roof, granite-clad entrance columns, lit glazed foyer and landscaped forecourt. Drag to walk around it, or press <b>Turn around</b>.</p><p class="note" style="margin:0">Indicative 3D massing from the working drawings; finishes and landscaping are illustrative. See the <b>Rendering</b> tab for the architect's view.</p></div>`;return}const sd=$('mdside');const {p,cp}=pileTot();let h='';
  if(mdTab==='piles'){
   h+=pileCard();
   h+=`<div class="mdcard"><div class="k" style="margin-bottom:6px">Status</div><div class="mdleg">${Object.keys(SCOL).map(k=>`<span><i style="background:${SCOL[k]}"></i>${SLBL[k]} · ${(n=>n+(n===1?' cap':' caps'))(MD.caps.filter(c=>capSt(c).state===k).length)}</span>`).join('')}<span><i style="background:#fff;border-radius:50%"></i>Pile not cast &nbsp;<i style="background:${SCOL.piles};border-radius:50%"></i>Pile cast</span></div></div>`;
@@ -1231,10 +1233,14 @@ function pileCard(){const {p,cp}=pileTot();const pc=p/NPILE*100;return `<div cla
  <div style="margin-top:6px">Pile caps cast: <b>${cp}/${MD.caps.length}</b> (${(cp/MD.caps.length*100).toFixed(0)}%) · piling (act. 6) <b>${actP(6)}%</b></div></div>`}
 function mdOverlay(){$('mdov').hidden=true}
 function mdRefresh(){paintPiles2D();md3Paint();mdSide();mdOverlay()}
-function mdShow(){mdTools();const two=mdView==='2d';$('mdpz2').hidden=!two;$('md3').hidden=two;$('mdtip').hidden=true;
+function mdShow(){const ren=mdTab==='render';$('mdren').hidden=!ren;$('mdvp').classList.toggle('ren',ren);$('mdhint').hidden=ren;$('mdtools').hidden=ren;document.querySelector('.mdseg').style.display=ren?'none':'';$('mdzoom').hidden=ren;
+ if(ren){$('mdpz2').hidden=true;$('md3').hidden=true;$('mdtip').hidden=true;$('mdov').hidden=true;$('mdtools').innerHTML='';$('mdhint').textContent='';
+  $('mdside').innerHTML=`<div class="mdcard"><div class="k">Rendering</div><h3>CSTARI 200-seat auditorium</h3><p class="note" style="margin:0 0 10px">Architectural rendering of the finished building – front view with the colonnaded entrance porch, glazed foyer, arched windows and landscaped forecourt.</p><p class="note" style="margin:0 0 12px">Artist's impression for presentation. Refer to the working drawings for dimensions and details.</p><a class="btn" href="assets/render-cstari.jpg" download="CSTARI_auditorium_rendering.jpg" style="display:inline-flex;align-items:center;text-decoration:none">Download image</a></div>`;
+  $('mdnote').textContent='Rendering is indicative only; it does not form part of the contract drawings.';return}
+ mdTools();const two=mdView==='2d';$('mdpz2').hidden=!two;$('md3').hidden=two;$('mdtip').hidden=true;
  if(two){const c=$('mdpzc');if(mdTab==='piles'){if(!$('mdsvg')){c.innerHTML=pileSVG()}else if(!c.contains($('mdsvg')))c.innerHTML=pileSVG();PZ.nw=SV.w/SV.k;PZ.nh=SV.h/SV.k;paintPiles2D();PZ.fit();$('mdhint').textContent='Drag to pan · scroll to zoom · click a cap'}
   else{const f=SHEETS[mdSheet][0];c.innerHTML=`<img alt="${SHEETS[mdSheet][1]} – revised working drawing" src="drawings/${f}" draggable="false">`;const im=c.querySelector('img');const go=()=>{PZ.nw=im.naturalWidth||4303;PZ.nh=im.naturalHeight||3039;PZ.fit()};if(im.complete&&im.naturalWidth)go();else{PZ.nw=4303;PZ.nh=3039;PZ.fit();im.addEventListener('load',go)}$('mdhint').textContent='Drag to pan · scroll to zoom'}}
- else{$('mdhint').textContent='Drag to orbit · right-drag to pan · scroll to zoom'+(mdTab==='piles'?' · click a cap':'');md3Init().then(()=>{md3Size();md3Layers();md3Paint();md3Loop()}).catch(()=>{})}
+ else{$('mdhint').textContent='Drag to orbit · right-drag to pan · scroll to zoom'+(mdTab==='piles'?' · click a cap':'');md3Init().then(()=>{md3Size();md3Final();md3Loop()}).catch(()=>{})}
  $('mdnote').textContent=mdTab==='piles'?'Pile positions digitised from the pile layout (500 dia piles, 216 nos per drawing note). Cap depths in 3D are indicative.':'Sheets rendered from the revised working drawings PDF (6 sheets, 23-Jul-2026). The 3D model is an indicative massing for progress review, not a construction drawing.';
  mdSide();mdOverlay()}
 document.querySelectorAll('[data-mt]').forEach(b=>b.addEventListener('click',()=>{mdTab=b.dataset.mt;document.querySelectorAll('[data-mt]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});mdShow()}));
@@ -1248,8 +1254,9 @@ function md3Init(){if(M3.ok)return Promise.resolve();if(M3.loading)return M3.loa
  M3.loading=(async()=>{try{if(!window.THREE)await loadScript('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js');if(!THREE.OrbitControls)await loadScript('https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js')}catch(e){host.innerHTML='<div class="mdload">The 3D viewer could not load here. The 2D drawings still work.</div>';M3.loading=null;throw e}
   host.innerHTML='';const R=new THREE.WebGLRenderer({antialias:true,alpha:false});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setClearColor(0xf6f3ef);host.appendChild(R.domElement);R.domElement.setAttribute('aria-label','3D model of the auditorium – drag to orbit');
   const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(40,1,.5,800);const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=Math.PI*.98;
-  S.add(new THREE.HemisphereLight(0xffffff,0x9a958c,.85));const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(-30,60,40);S.add(dl);
-  Object.assign(M3,{R,S,cam,ctl,ok:true});md3Build();md3Cam('iso');
+  const hl=new THREE.HemisphereLight(0xffffff,0x9a958c,.85);S.add(hl);const dl=new THREE.DirectionalLight(0xffffff,.65);dl.position.set(-30,60,40);S.add(dl);S.add(dl.target);
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:200});
+  Object.assign(M3,{R,S,cam,ctl,hl,dl,ok:true});md3Build();md3Cam('iso');
   const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
   R.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
   R.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=R.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const hits=ray.intersectObjects(M3.caps.filter(m=>m.visible&&m.parent.visible),false);if(hits.length)mdSelect(hits[0].object.userData.cap)});
@@ -1259,6 +1266,11 @@ function md3Init(){if(M3.ok)return Promise.resolve();if(M3.loading)return M3.loa
 function md3Size(){if(!M3.ok)return;const h=$('md3');const w=h.clientWidth,ht=h.clientHeight;if(!w||!ht)return;M3.R.setSize(w,ht,false);M3.cam.aspect=w/ht;M3.cam.updateProjectionMatrix()}
 function md3Loop(){if(M3.run||!M3.ok)return;const f=()=>{if(!(M3.vis&&mdView==='3d')){M3.run=false;return}M3.ctl.update();M3.R.render(M3.S,M3.cam);requestAnimationFrame(f)};M3.run=true;requestAnimationFrame(f)}
 function md3Cam(k){if(!M3.ok)return;const c=M3.cam,t=M3.ctl.target;const pile=mdTab==='piles';t.set(0,pile?-5:2,0);
+ md3Inside(mdFinal&&!pile&&(k==='inside'||k==='stage'));
+ if(M3.inside){const C=BG.C,pt=(r,a,y)=>{const v=w3(C[0]+r*Math.cos(a*Math.PI/180),C[1]+r*Math.sin(a*Math.PI/180));return [v[0],y,v[2]]};
+  const eye=k==='stage'?pt(2600,-45,2.9):pt(15900,-45,5.8),aim=k==='stage'?pt(12500,-45,2.6):pt(1200,-45,2.2);c.position.set(...eye);t.set(...aim);c.up.set(0,1,0);M3.ctl.update();return}
+ if(k==='front'&&M3.front){const f=M3.front;t.set(f.c[0],3.2,f.c[2]);c.position.set(f.c[0]+f.d[0]*54,9.5,f.c[2]+f.d[2]*54);c.up.set(0,1,0);M3.ctl.update();return}
+ if(mdFinal&&k==='side'&&M3.front){const f=M3.front;t.set(f.c[0],3.2,f.c[2]);c.position.set(f.c[0]+(f.d[2]*.8+f.d[0]*.6)*66,16,f.c[2]+(-f.d[0]*.8+f.d[2]*.6)*66);c.up.set(0,1,0);M3.ctl.update();return}
  if(k==='top')c.position.set(0.01,pile?70:80,0.01);else if(k==='side')c.position.set(0,pile?-4:8,pile?55:62);else c.position.set(pile?-42:-38,pile?22:36,pile?46:40);c.up.set(0,1,0);M3.ctl.update()}
 function md3Zoom(z){if(!M3.ok)return;if(z==='fit'){md3Cam('iso');return}const c=M3.cam,t=M3.ctl.target;const v=c.position.clone().sub(t).multiplyScalar(z==='in'?.75:1/.75);c.position.copy(t).add(v);M3.ctl.update()}
 function shapeOf(pts){const sh=new THREE.Shape();pts.forEach((p,i)=>{const x=(p[0]-OX)/1000,y=(p[1]-OY)/1000;i?sh.lineTo(x,y):sh.moveTo(x,y)});return sh}
@@ -1296,8 +1308,9 @@ function md3Piles(){const G=M3.G;if(!G.piles)return;while(G.piles.children.lengt
  const pg=new THREE.CylinderGeometry(.25,.25,mdPileL,14);MD.caps.forEach(c=>{const d=PTY[c.t].d/1000,top=-.3;const m=new THREE.Mesh(extr(shapeOf(c.poly),top-d,top),mat(0xcccccc));m.userData.cap=c.id;G.piles.add(m);M3.caps.push(m);
   c.p.forEach((q,i)=>{const pm=new THREE.Mesh(pg,mat(0xdddddd));const v=w3(q[0],q[1]);pm.position.set(v[0],top-d-mdPileL/2+.1,v[2]);pm.userData.pile=[c.id,i];G.piles.add(pm)})});md3Paint()}
 function md3Layers(){if(!M3.ok)return;const G=M3.G,pile=mdTab==='piles';G.piles.visible=pile||LY.piles;G.grid.visible=pile||LY.grid;['cols','walls','seats','roof'].forEach(k=>G[k].visible=!pile&&LY[k]);
- const under=G.piles.visible;M3.groundM.opacity=under?.28:.95;M3.G.ground.children[1].visible=!pile;if(M3.lastTab!==mdTab){M3.lastTab=mdTab;md3Cam('iso')}}
-function md3Paint(){if(!M3.ok)return;const G=M3.G;
+ const fin=mdFinal&&!pile;if(fin){G.piles.visible=false;G.grid.visible=false;['cols','walls','seats','roof'].forEach(k=>G[k].visible=true)}if(G.env)G.env.visible=fin;['cols','walls','seats','roof'].forEach(k=>G[k].children.forEach(m=>{if(m.userData.edge)m.visible=!fin}));
+ const under=G.piles.visible;M3.groundM.opacity=fin?1:under?.28:.95;M3.groundM.transparent=!fin;M3.groundM.depthWrite=fin;M3.G.ground.children[1].visible=!pile;if(M3.lastTab!==mdTab){M3.lastTab=mdTab;md3Cam('iso')}}
+function md3Paint(){if(!M3.ok)return;const G=M3.G;if(mdFinal&&mdTab!=='piles'){md3FinalPaint();return}
  G.piles.children.forEach(m=>{if(m.userData.cap){const c=MD.caps.find(x=>x.id===m.userData.cap);const s=capSt(c);const sel=mdSel===c.id;const off=mdTypeOff.has(c.t);m.material.color.set(sel?'#c8371e':s.cap?SCOL.cap:PTY[c.t].c);m.material.transparent=off;m.material.opacity=off?.15:1}
   else if(m.userData.pile){const [id,i]=m.userData.pile;const s=PS[id]||{};const c=MD.caps.find(x=>x.id===id);const off=mdTypeOff.has(c.t);m.material.color.set(mdSel===id?'#e2735d':s.p&&s.p[i]?SCOL.piles:'#d6d3ce');m.material.transparent=off;m.material.opacity=off?.12:1}});
  const pc=(m,id,base)=>{const p=actP(id);let col=base,op=1;if(mdProg){if(p>=100)col=0x2f8a5f;else if(p>0){col=0xf0a83a;op=.9}else{col=0xe4e0d8;op=.5}}m.material.color.set(col);m.material.transparent=op<1;m.material.opacity=op;m.material.depthWrite=op>.5};
@@ -1305,6 +1318,90 @@ function md3Paint(){if(!M3.ok)return;const G=M3.G;
  G.seats.children.forEach(m=>{if(m.userData.edge)return;const k=m.userData.part;pc(m,k==='chairs'?32:k==='stage'?29:13,k==='chairs'?0x9a2f2f:k==='stage'?0x9b6b43:0xcfc8bd)});
  G.roof.children.forEach(m=>{if(m.userData.edge)return;const k=m.userData.part;pc(m,k==='hallroof'?16:14,k==='hallroof'?0x7f97a8:0xb9b2a7)})}
 function pileRows(){const r=[['Cap','Type','Piles','Grid ref','Centre E (mm)','Centre N (mm)','Piles cast','Pile cast dates','Cap cast date','Status','Recorded by']];MD.caps.forEach(c=>{const s=PS[c.id]||{};const st=capSt(c);r.push([c.id,c.t,st.n,gridRef(c.cen),Math.round(c.cen[0]),Math.round(c.cen[1]),st.done,c.p.map((_,i)=>s.p&&s.p[i]||'–').join(', '),s.cap||'',SLBL[st.state],s.by||''])});const t=pileTot();r.push([]);r.push(['Total',`${MD.caps.length} caps`,NPILE,'','','',t.p,'',t.cp,'','']);return r}
+// ---------- "Final view": the finished building, rendered for the client ----------
+function md3FinalPaint(){const G=M3.G,set=(m,c,o,em,ei)=>{m.material.color.set(c);m.material.transparent=o<1;m.material.opacity=o;m.material.depthWrite=o>.5;if(m.material.emissive){m.material.emissive.set(em||0x000000);m.material.emissiveIntensity=ei||0}};
+ G.cols.children.forEach(m=>{if(m.userData.edge)return;set(m,m.geometry.type==='CylinderGeometry'?0x3b3e43:0xece2cf,1)});
+ G.walls.children.forEach(m=>{if(m.userData.edge)return;if(m.userData.glass)set(m,0x1d2832,1,0xffc27a,.42);else set(m,0xece2cf,1)});
+ G.seats.children.forEach(m=>{if(m.userData.edge)return;const k=m.userData.part;set(m,k==='chairs'?0x8e2a2a:k==='stage'?0x8a5a36:0xcabfae,1)});
+ G.roof.children.forEach(m=>{if(m.userData.edge)return;const k=m.userData.part;set(m,k==='hallroof'?0x5c6168:k==='canopy'?0x4f5459:0xeee2ca,1)});
+ const slab=G.ground.children[1];if(slab)set(slab,0xc4bcae,1);M3.groundM.color.set(0x6d9848)}
+function md3Sky(){const cv=document.createElement('canvas');cv.width=8;cv.height=256;const x=cv.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#5e93cf');g.addColorStop(.55,'#a9c8e8');g.addColorStop(.8,'#f3dcc0');g.addColorStop(1,'#f6e7d2');x.fillStyle=g;x.fillRect(0,0,8,256);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;return t}
+function md3Env(){const G=M3.G;if(G.env)return;const E=new THREE.Group();G.env=E;M3.S.add(E);
+ const P=BG.out.map(p=>w3(p[0],p[1]));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])});
+ const cx=(x0+x1)/2,cz=(z0+z1)/2,R0=Math.max(x1-x0,z1-z0)/2;
+ // front = direction from the building centre to the entrance canopy
+ const cp=BG.canopy.map(p=>w3(p[0],p[1]));let fx=0,fz=0;cp.forEach(p=>{fx+=p[0];fz+=p[2]});fx=fx/cp.length-cx;fz=fz/cp.length-cz;const fl=Math.hypot(fx,fz)||1;fx/=fl;fz/=fl;M3.front={c:[cx,0,cz],d:[fx,0,fz]};
+ const fa=Math.atan2(fz,fx),inFront=a=>{let d=Math.abs(((a-fa+Math.PI*3)%(Math.PI*2))-Math.PI);return d<0.62};
+ const rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+ const lawn=new THREE.Mesh(new THREE.PlaneGeometry(260,260),new THREE.MeshLambertMaterial({color:0x6d9848}));lawn.rotation.x=-Math.PI/2;lawn.position.y=-.05;lawn.receiveShadow=true;E.add(lawn);
+ // paved forecourt and approach
+ const pav=new THREE.MeshLambertMaterial({color:0xb9b1a3});const fc=new THREE.Mesh(new THREE.CircleGeometry(R0+16,64,fa-0.75,1.5),pav);fc.rotation.x=-Math.PI/2;fc.position.set(cx,.01,cz);fc.receiveShadow=true;
+ // CircleGeometry lies in XY; after rotating -90° about X its angle runs the other way in Z
+ fc.geometry.dispose();fc.geometry=new THREE.CircleGeometry(R0+16,64,-fa-0.75,1.5);E.add(fc);
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(9,60),new THREE.MeshLambertMaterial({color:0x8f8a82}));road.rotation.x=-Math.PI/2;road.rotation.z=-fa+Math.PI/2;road.position.set(cx+fx*(R0+40),.02,cz+fz*(R0+40));road.receiveShadow=true;E.add(road);
+ // trees, shrubs and lamps
+ const trunkM=new THREE.MeshLambertMaterial({color:0x6b4f36}),leafM=[0x3f7535,0x4d8a3c,0x356a2f,0x5a9443].map(c=>new THREE.MeshLambertMaterial({color:c}));
+ const tree=(x,z,s)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.26*s,2.6*s,8),trunkM);t.position.set(x,1.3*s,z);t.castShadow=true;E.add(t);for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry((1.6+rnd()*.7)*s,1),leafM[Math.floor(rnd()*4)]);l.position.set(x+(rnd()-.5)*1.4*s,(3.2+rnd()*1.3)*s,z+(rnd()-.5)*1.4*s);l.castShadow=true;l.receiveShadow=true;E.add(l)}};
+ for(let i=0;i<34;i++){const a=i/34*Math.PI*2+rnd()*.12;if(inFront(a))continue;const r=R0+9+rnd()*10;tree(cx+Math.cos(a)*r,cz+Math.sin(a)*r,.9+rnd()*.6)}
+ [[-1,1],[1,1]].forEach(([sd])=>{for(let k=0;k<3;k++){const a=fa+sd*(0.7+k*0.12),r=R0+12+k*5;tree(cx+Math.cos(a)*r,cz+Math.sin(a)*r,1.1)}});
+ const shrubM=new THREE.MeshLambertMaterial({color:0x3e6f34}),flowerM=new THREE.MeshLambertMaterial({color:0xc4577a});
+ for(let i=0;i<140;i++){const a=i/140*Math.PI*2;const fr=inFront(a);if(fr&&Math.abs(((a-fa+Math.PI*3)%(Math.PI*2))-Math.PI)<0.32)continue;const r=R0+1.8+(fr?0:rnd()*.6);const b=new THREE.Mesh(new THREE.SphereGeometry(.55+rnd()*.25,8,6),i%7===0?flowerM:shrubM);b.scale.y=.7;b.position.set(cx+Math.cos(a)*r,.35,cz+Math.sin(a)*r);b.castShadow=true;E.add(b)}
+ const poleM=new THREE.MeshLambertMaterial({color:0x2d2f33}),bulbM=new THREE.MeshLambertMaterial({color:0xfff1c8,emissive:0xffd27a,emissiveIntensity:.9});
+ for(let k=-3;k<=3;k++){if(!k)continue;const a=fa+k*0.16,r=R0+14;const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,1.1,8),poleM);p.position.set(x,.55,z);E.add(p);const bl=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.22,10),bulbM);bl.position.set(x,1.15,z);E.add(bl)}
+ // steps in front of the entrance
+ const stM=new THREE.MeshLambertMaterial({color:0x9c968c});for(let k=0;k<4;k++){const st=new THREE.Mesh(new THREE.BoxGeometry(10-k*.4,.15,.45),stM);const r=R0-1+k*-.45;st.position.set(cx+fx*(R0+0.9-k*.45),.075+k*.15-.02,cz+fz*(R0+0.9-k*.45));st.rotation.y=-fa+Math.PI/2;st.receiveShadow=true;E.add(st)}
+ md3Arch(E);
+ ['cols','walls','seats','roof','ground'].forEach(k=>G[k].children.forEach(m=>{if(m.isMesh){m.castShadow=k!=='ground';m.receiveShadow=true}}))}
+// façade details for the final view: arched windows, cornices, plinth, glazing mullions and hipped roofs
+function md3Arch(E){const P=BG.out.map(p=>w3(p[0],p[1])),H=BG.hall.map(p=>w3(p[0],p[1]));const cen=a=>{let x=0,z=0;a.forEach(p=>{x+=p[0];z+=p[2]});return [x/a.length,z/a.length]};
+ const C0=cen(P),C1=cen(H);
+ const winM=new THREE.MeshLambertMaterial({color:0x2c3742,emissive:0xffb35c,emissiveIntensity:.22}),frM=new THREE.MeshLambertMaterial({color:0xfbf4e6}),corM=new THREE.MeshLambertMaterial({color:0xf7eedd}),plM=new THREE.MeshLambertMaterial({color:0x9c9488}),mulM=new THREE.MeshLambertMaterial({color:0x22262b});
+ const box=(w,h,d,m,x,y,z,ry)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;b.castShadow=true;b.receiveShadow=true;E.add(b);return b};
+ const edges=(poly,c,cb)=>poly.forEach((a,i)=>{const b=poly[(i+1)%poly.length];const dx=b[0]-a[0],dz=b[2]-a[2],L=Math.hypot(dx,dz);if(L<.5)return;let nx=dz/L,nz=-dx/L;const mx=(a[0]+b[0])/2,mz=(a[2]+b[2])/2;if((mx-c[0])*nx+(mz-c[1])*nz<0){nx=-nx;nz=-nz}cb({i,a,b,L,ux:dx/L,uz:dz/L,nx,nz,mx,mz,ry:-Math.atan2(dz,dx)})});
+ edges(P,C0,e=>{const glass=e.i===1;
+  box(e.L+.5,.38,.55,corM,e.mx+e.nx*.16,5.25,e.mz+e.nz*.16,e.ry);box(e.L+.3,.16,.4,corM,e.mx+e.nx*.12,4.95,e.mz+e.nz*.12,e.ry);
+  box(e.L+.2,.45,.36,plM,e.mx+e.nx*.1,.52,e.mz+e.nz*.1,e.ry);
+  if(glass){const n=Math.max(2,Math.round(e.L/1.6));for(let k=0;k<=n;k++){const t=k/n-.5;box(.09,4.6,.14,mulM,e.mx+e.ux*t*e.L+e.nx*.06,2.6,e.mz+e.uz*t*e.L+e.nz*.06,e.ry)}box(e.L,.09,.14,mulM,e.mx+e.nx*.06,3.6,e.mz+e.nz*.06,e.ry);return}
+  const n=Math.floor((e.L-1)/3.4);if(n<1)return;for(let k=0;k<n;k++){const t=(k+.5)/n-.5,x=e.mx+e.ux*t*e.L+e.nx*.13,z=e.mz+e.uz*t*e.L+e.nz*.13;
+   box(1.5,2.9,.06,frM,x,2.35,z,e.ry);box(1.2,2.6,.08,winM,x+e.nx*.01,2.3,z+e.nz*.01,e.ry);
+   const ar=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.08,18,1,false,0,Math.PI),winM);ar.rotation.set(Math.PI/2,0,0);const g=new THREE.Group();g.add(ar);g.position.set(x+e.nx*.01,3.6,z+e.nz*.01);g.rotation.y=e.ry;ar.rotation.z=0;E.add(g);
+   box(.18,2.4,.12,frM,x,2.2,z,e.ry)}});
+ edges(H,C1,e=>{box(e.L+.4,.34,.5,corM,e.mx+e.nx*.14,8.55,e.mz+e.nz*.14,e.ry)});
+ // hipped roofs (hall and entrance porch)
+ const hip=(poly,y0,rise,over,col)=>{const c=cen(poly),pts=poly.map(p=>{const dx=p[0]-c[0],dz=p[2]-c[1],L=Math.hypot(dx,dz)||1;return [p[0]+dx/L*over,p[2]+dz/L*over]});const v=[];pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length];v.push(a[0],y0,a[1],b[0],y0,b[1],c[0],y0+rise,c[1])});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide}));m.castShadow=true;m.receiveShadow=true;E.add(m)};
+ hip(H,8.9,2.6,.7,0x585d63);hip(hull(BG.canopy).map(p=>w3(p[0],p[1])),4.55,1.3,.5,0x585d63)}
+function md3Final(){if(!M3.ok)return;const fin=mdFinal&&mdTab!=='piles';
+ if(fin){md3Env();M3.S.background=M3.sky||(M3.sky=md3Sky());M3.S.fog=new THREE.Fog(0xe9dccb,90,230);M3.hl.color.set(0xe3eeff);M3.hl.groundColor.set(0x7b6a4f);M3.hl.intensity=.7;
+  const f=M3.front;M3.dl.color.set(0xfff0dc);M3.dl.intensity=.95;M3.dl.position.set(f.c[0]+f.d[0]*30-f.d[2]*40,38,f.c[2]+f.d[2]*30+f.d[0]*40);M3.dl.target.position.set(f.c[0],0,f.c[2]);M3.dl.castShadow=true}
+ else{md3Inside(false);M3.S.background=null;M3.R.setClearColor(0xf6f3ef);M3.S.fog=null;M3.hl.color.set(0xffffff);M3.hl.groundColor.set(0x9a958c);M3.hl.intensity=.85;M3.dl.color.set(0xffffff);M3.dl.intensity=.65;M3.dl.position.set(-30,60,40);M3.dl.target.position.set(0,0,0);M3.dl.castShadow=false;if(M3.ctl)M3.ctl.autoRotate=false;M3.spin=false;
+  M3.groundM.color.set(0xd3e2cc);const slab=M3.G.ground.children[1];if(slab){slab.material.color.set(0xe9e5de)}}
+ md3Layers();md3Paint()}
+// ---------- interior of the hall for the final view ----------
+function md3Inside(on){if(!M3.ok)return;if(on&&!M3.G.inside)md3InsideBuild();const G=M3.G;M3.inside=on;if(G.inside)G.inside.visible=on;
+ if(M3.ipl)M3.ipl.forEach(l=>l.visible=on);if(mdFinal&&mdTab!=='piles'){M3.dl.castShadow=!on;M3.hl.intensity=on?.42:.7}
+ M3.ctl.minDistance=on?.5:0;M3.cam.near=on?.1:.5;M3.cam.updateProjectionMatrix();if(on&&M3.spin){M3.spin=false;M3.ctl.autoRotate=false}}
+function md3InsideBuild(){const I=new THREE.Group();M3.G.inside=I;M3.S.add(I);const C=BG.C;
+ const pt=(r,a)=>w3(C[0]+r*Math.cos(a*Math.PI/180),C[1]+r*Math.sin(a*Math.PI/180));
+ const box=(w,h,d,m,x,y,z,ry)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry||0;I.add(b);return b};
+ // stage back: curtain along the chord of the stage, with a projection screen
+ const [a0,a1]=BG.stageA,R=BG.stageR,p0=pt(R,a0),p1=pt(R,a1);const mx=(p0[0]+p1[0])/2,mz=(p0[2]+p1[2])/2,L=Math.hypot(p1[0]-p0[0],p1[2]-p0[2]),ry=-Math.atan2(p1[2]-p0[2],p1[0]-p0[0]);
+ const back=pt(450,-45);const bx=back[0]-w3(C[0],C[1])[0],bz=back[2]-w3(C[0],C[1])[2];
+ const curM=new THREE.MeshLambertMaterial({color:0x7a1620});const n=Math.round(L/.5);for(let k=0;k<n;k++){const t=(k+.5)/n-.5;const f=box(L/n+.02,6.6,.16+(k%2)*.12,curM,mx+(p1[0]-p0[0])*t+bx,4.5,mz+(p1[2]-p0[2])*t+bz,ry)}
+ box(L*.55,3.0,.08,new THREE.MeshLambertMaterial({color:0xf7f7f2,emissive:0xbfd6ff,emissiveIntensity:.35}),mx+bx*1.5,5.2,mz+bz*1.5,ry);
+ box(L+.6,.9,.3,new THREE.MeshLambertMaterial({color:0x5a1018}),mx+bx*1.2,7.8,mz+bz*1.2,ry);
+ // timber stage front and carpeted aisles feel
+ const wood=new THREE.MeshLambertMaterial({color:0x8a5a36});const st=[];for(let a=a0;a<=a1+.01;a+=4)st.push(pt(R+60,a));for(let i=0;i<st.length-1;i++){const A=st[i],B=st[i+1],l=Math.hypot(B[0]-A[0],B[2]-A[2]);box(l+.05,.95,.08,wood,(A[0]+B[0])/2,.75,(A[2]+B[2])/2,-Math.atan2(B[2]-A[2],B[0]-A[0]))}
+ // ceiling with downlights, and warm wall washers
+ const H=BG.hall.map(p=>w3(p[0],p[1]));const sh=new THREE.Shape();H.forEach((p,i)=>i?sh.lineTo(p[0],-p[2]):sh.moveTo(p[0],-p[2]));
+ const ceil=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0xf2ede4,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=8.25;I.add(ceil);const carp=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:0x5e4b45,side:THREE.DoubleSide}));carp.rotation.x=Math.PI/2;carp.position.y=.33;I.add(carp);
+ const dlM=new THREE.MeshLambertMaterial({color:0xfff6e0,emissive:0xffe6b0,emissiveIntensity:1});let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;H.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])});
+ const inP=(x,z)=>{let c=false;for(let i=0,j=H.length-1;i<H.length;j=i++){const a=H[i],b=H[j];if((a[2]>z)!==(b[2]>z)&&x<(b[0]-a[0])*(z-a[2])/(b[2]-a[2])+a[0])c=!c}return c};
+ for(let x=x0+1.5;x<x1;x+=2.4)for(let z=z0+1.5;z<z1;z+=2.4)if(inP(x,z)){const d=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.04,12),dlM);d.position.set(x,8.22,z);I.add(d)}
+ const cx=(x0+x1)/2,cz=(z0+z1)/2;M3.ipl=[];[[cx,cz,.38],[pt(3500,-45)[0],pt(3500,-45)[2],.42],[pt(12000,-45)[0],pt(12000,-45)[2],.25]].forEach(([x,z,i])=>{const l=new THREE.PointLight(0xffe7c2,i,34,1.2);l.position.set(x,7.4,z);M3.S.add(l);M3.ipl.push(l)});
+ // aisle step lights on the tiers
+ const slM=new THREE.MeshLambertMaterial({color:0xfff0c0,emissive:0xffd27a,emissiveIntensity:1});BG.blocks.forEach(([b0,b1])=>[b0-1.2,b1+1.2].forEach(a=>BG.rows.forEach((r,i)=>{const v=pt(r+300,a);const s2=new THREE.Mesh(new THREE.BoxGeometry(.12,.05,.12),slM);s2.position.set(v[0],BG.rowLv[i]+.05,v[2]);I.add(s2)})));
+ I.visible=false}
 mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
