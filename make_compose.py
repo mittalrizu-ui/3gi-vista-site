@@ -15,12 +15,12 @@ with tarfile.open(fileobj=buf, mode='w:gz', compresslevel=9) as tf:
     tf.add(os.path.join(HERE, 'public'), arcname='.', filter=lambda ti: None if ti.name.startswith('./drawings') else ti)
 DRAW_SHA = 'b11dfb555b3177bdef500c6f8ea7529620eab219'
 draws = sorted(os.listdir(os.path.join(HERE, 'public', 'drawings')))
-fetch = 'mkdir -p /srv/drawings && ' + ' ; '.join(f'wget -q -T 30 -O /srv/drawings/{n} https://raw.githubusercontent.com/mittalrizu-ui/3gi-vista-site/{DRAW_SHA}/public/drawings/{n}' for n in draws) + ' ; '
+fetch = 'mkdir -p /srv/drawings && ' + ' ; '.join(f'(wget -q -T 60 -O /srv/drawings/{n} https://raw.githubusercontent.com/mittalrizu-ui/3gi-vista-site/{DRAW_SHA}/public/drawings/{n} || wget -q -T 90 -O /srv/drawings/{n} https://raw.githubusercontent.com/mittalrizu-ui/3gi-vista-site/{DRAW_SHA}/public/drawings/{n})' for n in draws) + ' ; '
 b = base64.b64encode(buf.getvalue()).decode()
 chunks = [b[i:i + 100000] for i in range(0, len(b), 100000)]
 conf = f'''server {{
   listen 80;
-  resolver 127.0.0.11 1.1.1.1 valid=300s ipv6=off;
+  resolver 127.0.0.11 valid=60s ipv6=off;
   client_max_body_size 8m;
   root /srv;
   gzip on; gzip_types text/html application/javascript text/css image/svg+xml; gzip_min_length 1024;
