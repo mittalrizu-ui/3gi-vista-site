@@ -60,7 +60,7 @@ conf = f'''server {{
 }}
 '''
 cb = base64.b64encode(conf.encode()).decode()
-script = ("mkdir -p /srv && printf '%s' \"$$@\" | base64 -d | tar xz -C /srv && (" + fetch + "true) && echo " + cb +
+script = ("mkdir -p /srv && printf '%s' \"$$@\" | base64 -d | tar xz -C /srv && (" + fetch + "true) & echo " + cb +
           " | base64 -d > /etc/nginx/conf.d/default.conf && nginx -t && exec nginx -g 'daemon off;'")
 cmd = ['sh', '-c', script, 'vista'] + chunks
 labels = ['traefik.enable=true', f'traefik.http.routers.vista-cstari.rule=Host(`{DOM}`)', 'traefik.http.routers.vista-cstari.entrypoints=websecure',
