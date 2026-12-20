@@ -402,6 +402,7 @@ var vista_default = async (req, context) => {
       return json({ ok: true, date: id });
     }
     if (req.method === "DELETE") {
+      if (s.r === "site") return json({ error: "Site engineers cannot delete entries \u2013 ask the planner or admin" }, 403);
       await db.del(coll, id, s.u);
       return json({ ok: true, date: id });
     }
