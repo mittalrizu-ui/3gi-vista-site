@@ -28,14 +28,14 @@ conf = f'''server {{
   location = /index.html {{ add_header Cache-Control "no-cache"; }}
   location /assets/ {{ try_files $uri @netlify; add_header Cache-Control "public, max-age=3600"; }}
   location ~ ^/api/(bill|photos)(/|$) {{
-    set $bill billing;
+    set $bill 3gi-vista-billing;
     proxy_pass http://$bill:8090;
     proxy_http_version 1.1;
     proxy_set_header Authorization $http_authorization;
     proxy_read_timeout 60s;
   }}
   location /api/ {{
-    set $api api;
+    set $api 3gi-vista-api;
     proxy_pass http://$api:8091;
     proxy_http_version 1.1;
     proxy_set_header Host {DOM};
@@ -76,7 +76,7 @@ y = ('services:\n  api:\n    image: node:22-alpine\n    container_name: 3gi-vist
      '    volumes:\n      - vista-api:/data\n'
      '    command: ' + json.dumps(acmd) + '\n'
      '  billing:\n    image: node:22-alpine\n    container_name: 3gi-vista-billing\n    restart: unless-stopped\n'
-     '    environment:\n      - DATA_DIR=/data\n      - ME_URL=http://api:8091/api/me\n      - SHEET_URL=${VISTA_SHEET_URL:-}\n      - PHOTO_SECRET=${VISTA_SHEET_SECRET:-}\n'
+     '    environment:\n      - DATA_DIR=/data\n      - ME_URL=http://3gi-vista-api:8091/api/me\n      - SHEET_URL=${VISTA_SHEET_URL:-}\n      - PHOTO_SECRET=${VISTA_SHEET_SECRET:-}\n'
      '    volumes:\n      - vista-billing:/data\n'
      '    command: ' + json.dumps(bcmd) + '\n'
      '  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n    depends_on:\n      - billing\n      - api\n'
