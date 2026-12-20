@@ -11,7 +11,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 UP, DOM = '3gi-vista-cstari.netlify.app', 'cstari.3gi.co.in'
 buf = io.BytesIO()
 with tarfile.open(fileobj=buf, mode='w:gz', compresslevel=9) as tf:
-    tf.add(os.path.join(HERE, 'public'), arcname='.')
+    # drawings are large: they are fetched from GitHub when the container starts, to keep the command short
+    tf.add(os.path.join(HERE, 'public'), arcname='.', filter=lambda ti: None if ti.name.startswith('./drawings') else ti)
+DRAW_SHA = 'b11dfb555b3177bdef500c6f8ea7529620eab219'
+draws = sorted(os.listdir(os.path.join(HERE, 'public', 'drawings')))
+fetch = 'mkdir -p /srv/drawings && ' + ' ; '.join(f'wget -q -T 30 -O /srv/drawings/{n} https://raw.githubusercontent.com/mittalrizu-ui/3gi-vista-site/{DRAW_SHA}/public/drawings/{n}' for n in draws) + ' ; '
 b = base64.b64encode(buf.getvalue()).decode()
 chunks = [b[i:i + 100000] for i in range(0, len(b), 100000)]
 conf = f'''server {{
@@ -56,7 +60,7 @@ conf = f'''server {{
 }}
 '''
 cb = base64.b64encode(conf.encode()).decode()
-script = ("mkdir -p /srv && printf '%s' \"$$@\" | base64 -d | tar xz -C /srv && echo " + cb +
+script = ("mkdir -p /srv && printf '%s' \"$$@\" | base64 -d | tar xz -C /srv && (" + fetch + "true) && echo " + cb +
           " | base64 -d > /etc/nginx/conf.d/default.conf && nginx -t && exec nginx -g 'daemon off;'")
 cmd = ['sh', '-c', script, 'vista'] + chunks
 labels = ['traefik.enable=true', f'traefik.http.routers.vista-cstari.rule=Host(`{DOM}`)', 'traefik.http.routers.vista-cstari.entrypoints=websecure',
