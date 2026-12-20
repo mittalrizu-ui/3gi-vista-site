@@ -13,9 +13,11 @@ const LOG = path.join(DIR, 'history.jsonl');
 fs.mkdirSync(DIR, { recursive: true });
 fs.mkdirSync(path.join(DIR, 'backup'), { recursive: true });
 const PH = path.join(DIR, 'photos');
+const CR = path.join(DIR, 'corr');
+fs.mkdirSync(CR, { recursive: true });
 fs.mkdirSync(PH, { recursive: true });
 
-const EMPTY = () => ({ boq: { items: [], settings: {}, updatedAt: null, by: '' }, mb: {}, bills: {}, photos: {} });
+const EMPTY = () => ({ boq: { items: [], settings: {}, updatedAt: null, by: '' }, mb: {}, bills: {}, photos: {}, corr: {} });
 let DB = EMPTY();
 try { DB = { ...EMPTY(), ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { /* first run */ }
 
@@ -126,6 +128,21 @@ async function driveSync() {
         }
       } catch (e) { v.driveErr = String(e.message || e).slice(0, 200); console.error('drive', id, v.driveErr); }
     }
+    for (const [id, v] of Object.entries(DB.corr || {})) {
+      try {
+        for (const f of v.files || []) {
+          if (f.driveId) continue;
+          const fp = path.join(CR, id, f.fid); if (!fs.existsSync(fp)) continue;
+          const o = await gas('corr_put', { id, fid: f.fid, folder: corrFolder(v), name: f.name, mime: f.mime, b64: fs.readFileSync(fp).toString('base64'), meta: corrMeta(id, v) });
+          f.driveId = o.fileId; f.driveUrl = o.url; v.rowDirty = true; save('drive', `Letter ${id} file ${f.name} saved to Google Drive`);
+        }
+        if (v.rowDirty) { await gas('corr_row', { id, meta: corrMeta(id, v) }); v.rowDirty = false; save('drive', `Letter ${id} listed in the sheet`); }
+      } catch (e) { v.driveErr = String(e.message || e).slice(0, 200); console.error('drive corr', id, v.driveErr); }
+    }
+    DB.corrTrash = DB.corrTrash || [];
+    for (const t of DB.corrTrash.slice()) {
+      try { await gas('corr_del', t); DB.corrTrash = DB.corrTrash.filter((x) => x !== t); save('drive', `Letter ${t.id} removed in Drive`); } catch (e) { console.error('drive corr del', t.id, e.message); }
+    }
     DB.photoTrash = DB.photoTrash || [];
     for (const t of DB.photoTrash.slice()) {
       try { await gas('photo_del', t); DB.photoTrash = DB.photoTrash.filter((x) => x !== t); save('drive', `Photo ${t.id} moved to Drive trash`); } catch (e) { console.error('drive del', t.id, e.message); }
@@ -204,23 +221,101 @@ async function photos(req, res, p, u, body, me) {
   return send(res, 405, { error: 'Method not allowed' });
 }
 
+// ---------- correspondence register (letters to / from client and vendors), files kept in Google Drive
+const LID = /^L\d{4,6}$/;
+const CATS = ['Hindrance / delay', 'Extension of time', 'Claim', 'Drawing / approval', 'Instruction / site order', 'Payment / bill', 'Material / submittal', 'Safety / quality', 'General'];
+const PARTY = { client: 'Client (CPWD)', vendor: 'Vendor / subcontractor', other: 'Other' };
+const corrFolder = (v) => [v.party === 'client' ? 'Client (CPWD)' : v.party === 'vendor' ? 'Vendors & subcontractors' : 'Others', v.dir === 'in' ? 'Received' : 'Sent', String(v.date || '').slice(0, 7)];
+const corrMeta = (id, v) => ({ id, dir: v.dir === 'in' ? 'Received' : 'Sent', party: PARTY[v.party] || v.party, name: v.name, ref: v.ref, date: v.date, subject: v.subject, cat: v.cat, acts: (v.acts || []).join(', '), replyNeeded: !!v.replyNeeded, replyBy: v.replyBy || '', replyTo: v.replyTo || '', closed: !!v.closed, days: v.days || 0, amount: v.amount || 0, by: v.by, at: v.at, files: (v.files || []).map((f) => f.driveUrl || '').filter(Boolean) });
+function cleanCorr(b) {
+  return {
+    dir: b?.dir === 'out' ? 'out' : 'in', party: ['client', 'vendor', 'other'].includes(b?.party) ? b.party : 'client', name: str(b?.name, 160), ref: str(b?.ref, 80),
+    date: dt(b?.date), subject: str(b?.subject, 300), summary: str(b?.summary, 2000), cat: CATS.includes(b?.cat) ? b.cat : 'General',
+    acts: (Array.isArray(b?.acts) ? b.acts : []).slice(0, 30).map((a) => str(a, 12)).filter(Boolean), replyNeeded: !!b?.replyNeeded, replyBy: dt(b?.replyBy),
+    replyTo: LID.test(b?.replyTo || '') ? b.replyTo : '', closed: !!b?.closed, days: num(b?.days, 0, 2000), amount: num(b?.amount, 0, 1e11),
+  };
+}
+async function corr(req, res, p, u, body, me) {
+  const role = me.role, name = me.name || me.id, boss = role === 'admin' || role === 'planner';
+  if (!['admin', 'planner', 'site'].includes(role)) return send(res, 403, { error: 'Correspondence is not available for your login' });
+  DB.corr = DB.corr || {};
+  const pub = (id, v) => ({ id, ...v, files: (v.files || []).map((f) => ({ fid: f.fid, name: f.name, mime: f.mime, size: f.size, drive: f.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: boss ? f.driveUrl || '' : '' })), driveErr: undefined, rowDirty: undefined });
+  if (!p.length && req.method === 'GET') return send(res, 200, { letters: Object.entries(DB.corr).map(([id, v]) => pub(id, v)), cats: CATS, drive: driveOn() });
+  if (p[0] === 'file' && req.method === 'GET') {
+    const v = DB.corr[p[1]], f = v && (v.files || []).find((x) => x.fid === p[2]);
+    if (!f) return send(res, 404, { error: 'Not found' });
+    const fp = path.join(CR, p[1], f.fid);
+    if (!fs.existsSync(fp) && f.driveId && driveOn()) { try { const o = await gas('photo_get', { fileId: f.driveId }); fs.mkdirSync(path.dirname(fp), { recursive: true }); fs.writeFileSync(fp, Buffer.from(o.b64, 'base64')); } catch (e) { console.error('drive get corr', e.message); } }
+    if (!fs.existsSync(fp)) return send(res, 404, { error: 'File not available' });
+    res.writeHead(200, { 'content-type': f.mime || 'application/octet-stream', 'content-disposition': `inline; filename="${encodeURIComponent(f.name)}"`, 'cache-control': 'private, max-age=3600' });
+    return fs.createReadStream(fp).pipe(res);
+  }
+  const id = p[0];
+  if (!LID.test(id || '')) return send(res, 400, { error: 'Bad letter id' });
+  const old = DB.corr[id];
+  const mayEdit = boss || !old || old.user === me.id;
+  if (p[1] === 'file' && req.method === 'POST') {
+    if (!old) return send(res, 404, { error: 'Save the letter first' });
+    if (!mayEdit) return send(res, 403, { error: 'You can only add files to letters you recorded' });
+    if ((old.files || []).length >= 10) return send(res, 400, { error: 'Up to 10 files per letter' });
+    const buf = Buffer.from(String(body.b64 || ''), 'base64');
+    if (buf.length < 10 || buf.length > 11_000_000) return send(res, 400, { error: 'Each file must be under 10 MB' });
+    const ext = (String(body.name || '').match(/\.([a-z0-9]{1,5})$/i) || [, 'pdf'])[1].toLowerCase();
+    if (!['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx', 'msg', 'eml', 'tif', 'tiff', 'heic', 'webp'].includes(ext)) return send(res, 400, { error: 'Allowed: PDF, images, Word, Excel or email files' });
+    const fid = 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '.' + ext;
+    fs.mkdirSync(path.join(CR, id), { recursive: true }); fs.writeFileSync(path.join(CR, id, fid), buf);
+    old.files = old.files || []; old.files.push({ fid, name: str(body.name, 140) || fid, mime: str(body.mime, 80) || 'application/octet-stream', size: buf.length, by: name, at: new Date().toISOString() });
+    save(me.id, `Letter ${id} file added`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true, letter: pub(id, old) });
+  }
+  if (p[1] === 'file' && req.method === 'DELETE') {
+    if (!old || !mayEdit) return send(res, 403, { error: 'Not allowed' });
+    const f = (old.files || []).find((x) => x.fid === p[2]); if (!f) return send(res, 200, { ok: true });
+    old.files = old.files.filter((x) => x !== f); try { fs.renameSync(path.join(CR, id, f.fid), path.join(CR, id, 'deleted-' + f.fid)); } catch {}
+    if (f.driveId) { DB.corrTrash = DB.corrTrash || []; DB.corrTrash.push({ id, fileId: f.driveId, by: name }); }
+    old.rowDirty = true; save(me.id, `Letter ${id} file removed`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true });
+  }
+  if (req.method === 'PUT') {
+    if (!mayEdit) return send(res, 403, { error: 'You can only edit letters you recorded' });
+    const c = cleanCorr(body);
+    if (!c.date || !c.subject) return send(res, 400, { error: 'Letter date and subject are required' });
+    if (c.replyTo === id) c.replyTo = '';
+    DB.corr[id] = { ...(old || {}), ...c, files: old?.files || [], by: old?.by || name, user: old?.user || me.id, at: old?.at || new Date().toISOString(), editedAt: old ? new Date().toISOString() : undefined, editedBy: old ? name : undefined, rowDirty: true };
+    save(me.id, `Letter ${id} ${old ? 'updated' : 'recorded'} · ${c.ref || ''} ${c.subject.slice(0, 60)}`);
+    if (driveOn()) setTimeout(driveSync, 1500);
+    return send(res, 200, { ok: true, letter: pub(id, DB.corr[id]) });
+  }
+  if (req.method === 'DELETE') {
+    if (!boss) return send(res, 403, { error: 'Only the planner or admin can delete letters' });
+    if (!old) return send(res, 200, { ok: true });
+    DB.corrTrash = DB.corrTrash || [];
+    for (const f of old.files || []) if (f.driveId) DB.corrTrash.push({ id, fileId: f.driveId, by: name });
+    DB.corrTrash.push({ id, row: true, by: name });
+    delete DB.corr[id]; save(me.id, `Letter ${id} deleted`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 405, { error: 'Method not allowed' });
+}
+
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
-    const isPhoto = u.pathname.startsWith('/api/photos');
-    const p = u.pathname.replace(/^\/api\/(bill|photos)\/?/, '').split('/').filter(Boolean);
+    const isPhoto = u.pathname.startsWith('/api/photos'), isCorr = u.pathname.startsWith('/api/corr');
+    const p = u.pathname.replace(/^\/api\/(bill|photos|corr)\/?/, '').split('/').filter(Boolean);
     if (p[0] === 'health') return send(res, 200, { ok: true });
     const me = await who(req);
     if (!me) return send(res, 401, { error: 'Please sign in' });
     let body = {};
     if (req.method === 'PUT' || req.method === 'POST') {
-      const LIM = isPhoto ? 6_000_000 : 1_500_000;
+      const LIM = isCorr ? 16_000_000 : isPhoto ? 6_000_000 : 1_500_000;
       let raw = ''; for await (const c of req) { raw += c; if (raw.length > LIM) return send(res, 413, { error: 'Too large' }); }
       try { body = raw ? JSON.parse(raw) : {}; } catch { return send(res, 400, { error: 'Invalid JSON' }); }
     }
     const role = me.role, name = me.name || me.id;
     const deny = (k) => !CAN[k].includes(role);
     if (isPhoto) return photos(req, res, p, u, body, me);
+    if (isCorr) return corr(req, res, p, u, body, me);
 
     if (p[0] === 'all' && req.method === 'GET') {
       const out = { boq: DB.boq, mb: Object.entries(DB.mb).map(([id, v]) => ({ id, ...v })), bills: Object.entries(DB.bills).map(([id, v]) => ({ id, ...v })) };

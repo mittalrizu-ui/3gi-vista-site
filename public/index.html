@@ -149,6 +149,10 @@ table.bt{width:100%;border-collapse:collapse;font-size:13px}.bt th{position:stic
 .phdrv{font-size:12px;color:var(--mut)}.phdrv.ok{color:#1f7a4f}.phlog{display:flex;gap:4px;align-items:center}.phlog button{border:0;padding:0;background:#eee;width:44px;height:44px;border-radius:6px;overflow:hidden;cursor:zoom-in}.phlog img{width:100%;height:100%;object-fit:cover;display:block}.phlog .phmore{font-weight:700;font-size:13px;color:var(--ink)}
 .phlb{position:fixed;inset:0;z-index:200;background:rgba(10,12,14,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}.phlb[hidden]{display:none}.phlb img{max-width:min(1400px,96vw);max-height:76vh;object-fit:contain;border-radius:6px;background:#222}
 .phlbbar{display:flex;gap:10px;align-items:center;justify-content:space-between;width:min(1400px,96vw);margin-top:12px;color:#fff;flex-wrap:wrap}.phlbbar small{color:#cbd5e1}.phlbbar .btn{background:#fff;color:#111;border-color:#fff}.phlbbar .btn:disabled{opacity:.35}
+.cratt{display:flex;flex-direction:column;gap:8px}.crat{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:#fffdf8}.crat.overdue{border-color:#e7b3a8;background:#fdf1ee}.crat span{color:var(--mut);font-size:14px}.crat-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.crat-r small{color:var(--mut)}
+#cratt:empty{display:none}.pill.bad{color:var(--crit);font-weight:700}.crdir{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}.crdir.in{background:#e6f0fb;color:#1d4f91}.crdir.out{background:#fdf0e6;color:#9a4a12}
+.crfile{border:1px solid var(--rule);background:#fff;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;cursor:pointer;margin:0 4px 4px 0;min-height:30px}.crchip{display:inline-flex;gap:6px;align-items:center;background:#f6f4f0;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;font-size:13px;margin:4px 6px 0 0}.crchip.new{background:#eef7f0}
+.crflt label.f{margin:0}.crflt label.f>input,.crflt label.f>select{display:block;margin-top:4px}.crflt input,.crflt select{font:inherit;font-size:14px;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;min-height:40px;background:#fff}
 .bempty{padding:18px;color:var(--mut);background:#fff;border:1px dashed var(--rule);border-radius:12px}
 .rahd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.rahd h3{margin:0}.raexp{display:flex;gap:8px}
 .rasum{max-width:640px;margin:14px 0 0 auto}.rasum input{margin-left:6px}
@@ -304,7 +308,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div></header>
 
 <nav class="sec" aria-label="Sections"><div class="in">
-<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
+<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#corr">Correspondence</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
 <a class="xl" href="#reports" style="display:inline-flex;align-items:center;opacity:1;border:0;padding:0 14px">Word &amp; Excel reports</a></div></nav>
 
 <section class="band" id="dash"><div class="in">
@@ -354,7 +358,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 
 <section class="band" id="reports" style="padding-top:0"><div class="in">
 <div class="rep"><div><h2 style="color:#fff">Reports &amp; exports</h2><p style="margin:0;color:#cfcac2;max-width:60ch">Download a formatted progress and concerns report in Word for the client, or the full data in Excel. Reports use the progress recorded up to the date you choose.</p></div>
-<div class="repc"><label class="f" style="color:#cfcac2">Report type<select id="rt"><option value="7">Weekly progress report</option><option value="14">Fortnightly progress report</option><option value="30" selected>Monthly progress report</option><option value="0">Cumulative progress report</option></select></label>
+<div class="repc"><label class="f" style="color:#cfcac2">Report type<select id="rt"><option value="7">Weekly progress report</option><option value="14">Fortnightly progress report</option><option value="30" selected>Monthly progress report</option><option value="0">Cumulative progress report</option></select></label><label class="f" style="color:#cfcac2">Correspondence in report<select id="rcorr"><option value="client" selected>Client letters</option><option value="all">Client and vendor letters (internal)</option><option value="none">Leave out</option></select></label>
 <label class="f" style="color:#cfcac2">Progress as of<input type="date" id="ra"></label>
 <label class="f" style="color:#cfcac2">Prepared by<input type="text" id="rp" maxlength="80" placeholder="Name, designation"></label>
 <div class="ctl" style="margin:0;grid-column:1/-1"><button class="btn rw1" id="wd" type="button">Download Word report (.docx)</button><button class="btn rw2" id="xl2" type="button">Export to Excel (.xlsx)</button><button class="btn rw2" id="gp2" type="button">Gantt chart for printing (PDF)</button><span id="rst" class="status" role="status" style="color:#cfcac2;margin:0"></span></div></div></div>
@@ -451,6 +455,43 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
  <div class="panel scroll" id="ralist"></div>
  <div class="bcard" id="raview" hidden></div>
 </div>
+</div></section>
+
+<section class="band" id="corr" style="padding-top:0"><div class="in">
+<h2>Correspondence</h2><p class="lede">Every letter received from and sent to the client, vendors and others – with the scanned copy filed in Google Drive, replies linked to the letters they answer, and overdue replies flagged. Delay and claim letters feed the progress report.</p>
+<div class="bkpis" id="crkpi"></div>
+<div class="bcard" id="cratt" style="border-left:5px solid var(--warn)"></div>
+<div class="ctl" style="margin:0 0 12px;align-items:flex-end"><button class="btn pri" id="cradd" type="button">+ Record letter</button><button class="btn" id="crxl" type="button">Download register (Excel)</button><p class="status" id="crst" role="status" aria-live="polite" style="margin:0"></p></div>
+<div class="bcard" id="crform" hidden><h3 id="crhd" style="margin:0 0 10px">Record a letter</h3>
+ <div class="mdseg" id="crdir" role="group" aria-label="Direction" style="margin-bottom:10px"><button type="button" class="mdv on" data-v="in">↙ Received</button><button type="button" class="mdv" data-v="out">↗ Sent</button></div>
+ <div class="bgrid">
+  <label class="f">Party<select id="crparty"><option value="client">Client (CPWD)</option><option value="vendor">Vendor / subcontractor</option><option value="other">Other</option></select></label>
+  <label class="f">From / to (name, office)<input id="crname" maxlength="160" placeholder="e.g. EE, Kolkata Central Div-II"></label>
+  <label class="f">Letter no.<input id="crref" maxlength="80" placeholder="e.g. EE/KCD-II/2026/412"></label>
+  <label class="f">Letter date<input type="date" id="crdate"></label>
+  <label class="f" style="grid-column:1/-1">Subject<input id="crsubj" maxlength="300" placeholder="e.g. Non-availability of site front at grid Y8–Y11"></label>
+  <label class="f">Category<select id="crcat"></select></label>
+  <label class="f">Linked activities<input id="cracts" placeholder="e.g. 6.2, 7"></label>
+  <label class="f">In reply to<select id="crrt"></select></label>
+  <label class="f">Delay days claimed<input type="number" id="crdays" min="0" step="1" placeholder="0"></label>
+  <label class="f">Claim amount (₹)<input type="number" id="cramt" min="0" step="any" placeholder="0"></label>
+  <label class="f" style="grid-column:1/-1">Summary / key points<textarea id="crsum" rows="3" maxlength="2000" placeholder="What the letter says or asks for"></textarea></label>
+ </div>
+ <div class="ctl" style="margin:10px 0 0;align-items:center">
+  <label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="checkbox" id="crneed" style="width:20px;height:20px"> Reply needed</label>
+  <label class="f" id="crbyw" style="margin:0">Reply by<input type="date" id="crby"></label>
+  <label class="f" id="crclosedw" style="display:flex;gap:8px;align-items:center;min-height:44px;margin:0"><input type="checkbox" id="crclosed" style="width:20px;height:20px"> Closed (no further action)</label></div>
+ <div style="margin-top:12px"><input type="file" id="crfin" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.msg,.eml,.tif,.tiff,.heic,.webp"><button class="btn" id="crfadd" type="button">📎 Attach scanned letter / files</button> <span id="crfiles"></span><span id="crnew"></span>
+  <p class="note" style="margin:6px 0 0">PDF, photo, Word, Excel or email file, up to 10 MB each. Files are filed in Google Drive under Client / Vendors → Received / Sent → month.</p></div>
+ <div class="ctl" style="margin-top:12px"><button class="btn pri" id="crsave" type="button">Save letter</button><button class="btn" id="crcancel" type="button">Cancel</button></div></div>
+<div class="ctl crflt" style="margin:6px 0 10px;align-items:flex-end">
+ <label class="f">Search<input id="crfq" placeholder="Letter no., subject, name"></label>
+ <label class="f">Direction<select id="crfdir"><option value="">All</option><option value="in">Received</option><option value="out">Sent</option></select></label>
+ <label class="f">Party<select id="crfparty"><option value="">All</option><option value="client">Client (CPWD)</option><option value="vendor">Vendors</option><option value="other">Other</option></select></label>
+ <label class="f">Category<select id="crfcat"></select></label>
+ <label class="f">Status<select id="crfst"><option value="">All</option><option value="open">Reply pending</option><option value="overdue">Reply overdue</option><option value="replied">Replied</option><option value="rec">Recorded</option><option value="closed">Closed</option></select></label>
+ <label class="f">Month<select id="crfmon"></select></label><span class="note" id="crcount" style="margin:0 0 10px"></span></div>
+<div class="panel scroll" id="crlist"></div>
 </div></section>
 
 <section class="band" id="editor" style="padding-top:0"><div class="in"><div id="stipwarn2" class="stipwarn" hidden></div>
@@ -1406,7 +1447,7 @@ mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
 const ROLE_LBL={admin:'Admin',planner:'Planner / PM',site:'Site engineer',client:'Client (CPWD) / viewer'};
-const PAGE_ROLES={dash:'*',gantt:'*',model:'*',reports:'*',milestones:'*',register:['admin','planner','site'],entry:['admin','planner','site'],forecast:['admin','planner'],editor:['admin','planner'],users:['admin']};
+const PAGE_ROLES={dash:'*',corr:['admin','planner','site'],gantt:'*',model:'*',reports:'*',milestones:'*',register:['admin','planner','site'],entry:['admin','planner','site'],forecast:['admin','planner'],editor:['admin','planner'],users:['admin']};
 function pageAllowed(k){const r=PAGE_ROLES[k];if(!r)return true;let rest;try{rest=REST}catch(e){return true}if(!rest)return k!=='users';if(!ME)return false;return r==='*'||r.includes(ME.role)}
 window.pageAllowed=pageAllowed;
 function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{drawStip()}catch(e){}
@@ -1414,9 +1455,9 @@ function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{d
  const w=$('who');if(w){w.hidden=!on;if(on)w.innerHTML=`<span>Signed in as <b>${esc(ME.name||ME.id)}</b> · <span class="rolepill r-${ME.role}">${ROLE_LBL[ME.role]||ME.role}</span></span><span class="whoact">${ME.builtin?'':'<button type="button" class="lnk" id="whopw">Change password</button> · '}<button type="button" class="lnk" id="whoout">Sign out</button></span>`}
  if($('fb'))$('fb').value=ME?(ME.name||ME.id):'';
  if(typeof showPage==='function'){const k=location.hash.slice(1);if(!pageAllowed(PAGES[k]?k:'dash'))showPage('dash',false)}
- if(on&&location.hash==='#billing'){try{billLoad()}catch(e){}}if(on){try{phLoad()}catch(e){}}if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
+ if(on&&location.hash==='#billing'){try{billLoad()}catch(e){}}if(on){try{phLoad()}catch(e){}try{corrLoad()}catch(e){}}if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
 function showLogin(msg){const l=$('login');if(!l)return;l.hidden=false;document.body.classList.add('locked');$('lerr').textContent=msg||'';$('lerr').style.color='var(--crit)';setTimeout(()=>$('lu').focus(),50)}
-function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};try{BILL.loaded=false;BILL.view=null;PHS.loaded=false;PHS.list=[]}catch(e){}applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
+function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};try{BILL.loaded=false;BILL.view=null;PHS.loaded=false;PHS.list=[];CORR.loaded=false;CORR.letters=[]}catch(e){}applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p){$('lerr').textContent='Enter your login ID and password.';return}
  const b=$('lbtn');b.disabled=true;$('lerr').textContent='Signing in…';$('lerr').style.color='var(--mut)';
  try{const o=await api.login(u,p);TOKEN=o.token;ME=o.user;try{localStorage.setItem('vista_token',TOKEN);localStorage.setItem('vista_user',JSON.stringify(ME))}catch(_){}
@@ -1815,14 +1856,105 @@ function phLogCell(date){const L=phOf(date);if(!L.length)return '';return `<div 
  new MutationObserver(()=>phFill($('lg'))).observe($('lg'),{childList:true,subtree:true});
 })();
 
+// ================= CORRESPONDENCE REGISTER (3Gi Vista) =================
+const CORR={letters:[],cats:[],drive:false,loaded:false,edit:null,f:{q:'',dir:'',party:'',cat:'',st:'',mon:''},files:[]};
+const crCan=()=>!!(ME&&['admin','planner','site'].includes(ME.role));
+const crBoss=()=>!!(ME&&['admin','planner'].includes(ME.role));
+const crPartyName={client:'Client (CPWD)',vendor:'Vendor / subcontractor',other:'Other'};
+const crAdd=(d,n)=>{const t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+const crById=id=>CORR.letters.find(l=>l.id===id);
+const crReplies=id=>CORR.letters.filter(l=>l.replyTo===id);
+function crStatus(l,asOf){asOf=asOf||TODAY;const rep=crReplies(l.id).filter(r=>r.date<=asOf);
+ if(l.closed)return {k:'closed',t:'Closed',c:''};if(rep.length)return {k:'replied',t:'Replied',c:'good'};
+ if(!l.replyNeeded)return {k:'rec',t:'Recorded',c:''};
+ const late=l.replyBy&&l.replyBy<asOf;const who=l.dir==='in'?'Reply due from us':'Awaiting their reply';
+ return {k:late?'overdue':'open',t:late?(l.dir==='in'?'Our reply overdue':'Their reply overdue'):who,c:late?'bad':'warn',days:l.replyBy?Math.round((Date.parse(asOf)-Date.parse(l.replyBy))/864e5):null}}
+const crActs=l=>(l.acts||[]).map(i=>by[i]?lbl(+i):i).join(', ');
+const crActIds=t=>String(t||'').split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>{const id=typeof idOfCode==='function'?idOfCode(x):null;return String(id!=null?id:x)}).filter(id=>by[id]);
+const crSay=(t,bad)=>{const e=$('crst');if(!e)return;e.textContent=t;e.style.color=bad?'var(--crit)':'#1f7a4f'};
+async function corrLoad(force){if(!TOKEN||!crCan()||(CORR.loaded&&!force)){corrDraw();return}
+ try{const o=await apiFetch('/api/corr');CORR.letters=(o.letters||[]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1);CORR.cats=o.cats||[];CORR.drive=!!o.drive;CORR.loaded=true;corrDraw()}
+ catch(e){const k=$('crkpi');if(k)k.innerHTML=`<div class="bempty">Correspondence could not be loaded: ${esc(e.message)}</div>`}}
+function corrDraw(){if(!$('corr'))return;crKpi();crAttention();crList();if(!$('crform').hidden)crFormOpts()}
+function crKpi(){const L=CORR.letters,S=L.map(l=>crStatus(l));const k=(l,v,s,c)=>`<div><span>${l}</span><b${c?` class="${c}"`:''}>${v}</b><small>${s||''}</small></div>`;
+ const od=S.filter(s=>s.k==='overdue').length,op=S.filter(s=>s.k==='open'||s.k==='overdue').length;
+ const dl=L.filter(l=>/Hindrance|Extension/.test(l.cat)),days=dl.reduce((a,l)=>a+(+l.days||0),0);const cl=L.filter(l=>l.cat==='Claim'||l.amount>0),amt=cl.reduce((a,l)=>a+(+l.amount||0),0);
+ const nf=L.reduce((a,l)=>a+(l.files||[]).length,0),nd=L.reduce((a,l)=>a+(l.files||[]).filter(f=>f.drive==='saved').length,0);
+ $('crkpi').innerHTML=k('Letters',String(L.length),`${L.filter(l=>l.dir==='in').length} received · ${L.filter(l=>l.dir==='out').length} sent`)+
+  k('Replies pending',String(op),od?`${od} overdue`:'none overdue',od?'warn':op?'':'good')+
+  k('Delay / EOT letters',String(dl.length),days?`${days} days claimed`:'support for delay analysis')+
+  k('Claims',String(cl.length),amt?'₹ '+lak(amt)+' L claimed':'to / from vendors and client')+
+  k('Files in Google Drive',`${nd}/${nf}`,CORR.drive?(nf>nd?'uploading…':'all saved'):'Drive not connected',nf&&nd===nf?'good':'')}
+function crAttention(){const L=CORR.letters.map(l=>({l,s:crStatus(l)})).filter(x=>x.s.k==='overdue'||x.s.k==='open').sort((a,b)=>(a.l.replyBy||'9')<(b.l.replyBy||'9')?-1:1);
+ $('cratt').innerHTML=L.length?`<h3 style="margin:0 0 8px">Replies to chase</h3><div class="cratt">${L.map(({l,s})=>`<div class="crat ${s.k}"><div><b>${esc(l.ref||l.id)}</b> · ${fmt(l.date)} · ${l.dir==='in'?'from':'to'} ${esc(l.name||crPartyName[l.party])}<br><span>${esc(l.subject)}</span></div><div class="crat-r"><span class="pill ${s.c}">${s.t}</span><small>${l.replyBy?(s.k==='overdue'?`due ${fmt(l.replyBy)} · ${s.days} day${s.days===1?'':'s'} late`:`due ${fmt(l.replyBy)}`):'no due date'}</small>${crCan()?`<button class="btn sm" type="button" data-crreply="${l.id}">Record reply</button>`:''}</div></div>`).join('')}</div>`:''}
+function crFiltered(){const f=CORR.f,q=f.q.toLowerCase();return CORR.letters.filter(l=>(!f.dir||l.dir===f.dir)&&(!f.party||l.party===f.party)&&(!f.cat||l.cat===f.cat)&&(!f.mon||l.date.slice(0,7)===f.mon)&&(!f.st||crStatus(l).k===f.st||(f.st==='open'&&crStatus(l).k==='overdue'))&&(!q||[l.ref,l.subject,l.summary,l.name,l.id].join(' ').toLowerCase().includes(q)))}
+function crList(){const L=crFiltered();const mons=[...new Set(CORR.letters.map(l=>l.date.slice(0,7)))].sort().reverse();
+ const ms=$('crfmon'),mv=ms.value;ms.innerHTML='<option value="">All months</option>'+mons.map(m=>`<option value="${m}"${m===mv?' selected':''}>${new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})}</option>`).join('');
+ const cs=$('crfcat'),cv=cs.value;cs.innerHTML='<option value="">All categories</option>'+CORR.cats.map(c=>`<option${c===cv?' selected':''}>${esc(c)}</option>`).join('');
+ $('crcount').textContent=`${L.length} of ${CORR.letters.length} letters`;
+ $('crlist').innerHTML=!CORR.letters.length?`<div class="bempty">No letters recorded yet. Press <b>+ Record letter</b> to add the first one – received or sent, with the scanned copy.</div>`:!L.length?'<div class="bempty">No letters match the filter.</div>':
+ `<table class="bt"><thead><tr><th>Date</th><th>Letter no.</th><th></th><th>From / to</th><th style="min-width:260px">Subject</th><th>Category</th><th class="n">Days / ₹</th><th>Status</th><th>Files</th><th></th></tr></thead><tbody>${L.map(l=>{const s=crStatus(l),reps=crReplies(l.id),rt=l.replyTo&&crById(l.replyTo);return `<tr>
+  <td>${fmt(l.date)}</td><td><b>${esc(l.ref||'–')}</b><br><small>${l.id}</small></td><td><span class="crdir ${l.dir}" title="${l.dir==='in'?'Received':'Sent'}">${l.dir==='in'?'↙ In':'↗ Out'}</span></td>
+  <td>${esc(l.name||'')}<br><small>${crPartyName[l.party]}</small></td>
+  <td><b>${esc(l.subject)}</b>${l.summary?`<br><small>${esc(trunc(l.summary,160))}</small>`:''}${(l.acts||[]).length?`<br><small>Activities: ${esc(crActs(l))}</small>`:''}${rt?`<br><small>↳ reply to <a href="#" data-crgo="${rt.id}">${esc(rt.ref||rt.id)}</a></small>`:''}${reps.length?`<br><small>Replied by ${reps.map(r=>`<a href="#" data-crgo="${r.id}">${esc(r.ref||r.id)}</a>`).join(', ')}</small>`:''}</td>
+  <td>${esc(l.cat)}</td><td class="n">${l.days?l.days+' d':''}${l.days&&l.amount?'<br>':''}${l.amount?'₹ '+INRc(l.amount):''}</td>
+  <td><span class="pill ${s.c}">${s.t}</span>${l.replyBy&&(s.k==='open'||s.k==='overdue')?`<br><small>by ${fmt(l.replyBy)}</small>`:''}</td>
+  <td>${(l.files||[]).map(f=>`<button type="button" class="crfile" data-crfile="${l.id}|${f.fid}" title="${esc(f.name)}">${/pdf$/i.test(f.name)?'PDF':'File'} ${f.drive==='saved'?'☁':f.drive==='pending'?'⏳':''}</button>`).join('')||'<small>–</small>'}</td>
+  <td class="bact">${crCan()?`<button class="lnk" data-crreply="${l.id}" type="button">Reply</button> `:''}${crBoss()||(ME&&l.user===ME.id)?`<button class="lnk" data-credit="${l.id}" type="button">Edit</button> `:''}${crBoss()?`<button class="lnk" data-crdel="${l.id}" type="button">Delete</button>`:''}</td></tr>`}).join('')}</tbody></table>`}
+const INRc=v=>Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+function crFormOpts(){const sel=$('crrt').value;$('crrt').innerHTML='<option value="">— not a reply —</option>'+CORR.letters.filter(l=>l.id!==CORR.edit).map(l=>`<option value="${l.id}"${l.id===sel?' selected':''}>${fmt(l.date)} · ${esc(l.ref||l.id)} · ${esc(trunc(l.subject,60))}</option>`).join('');
+ const cv=$('crcat').value;$('crcat').innerHTML=CORR.cats.map(c=>`<option${c===cv?' selected':''}>${esc(c)}</option>`).join('')}
+function crOpen(l,reply){const F=$('crform');F.hidden=false;CORR.edit=l&&!reply?l.id:null;CORR.files=[];crFormOpts();
+ const v=l&&!reply?l:{dir:reply?(reply.dir==='in'?'out':'in'):'in',party:reply?reply.party:'client',name:reply?reply.name:'',ref:'',date:TODAY,subject:reply?'Reply: '+reply.subject:'',summary:'',cat:reply?reply.cat:'General',acts:reply?reply.acts:[],replyNeeded:false,replyBy:'',replyTo:reply?reply.id:'',days:0,amount:0,closed:false,files:[]};
+ document.querySelectorAll('#crdir button').forEach(b=>b.classList.toggle('on',b.dataset.v===v.dir));F.dataset.dir=v.dir;
+ $('crparty').value=v.party;$('crname').value=v.name||'';$('crref').value=v.ref||'';$('crdate').value=v.date||TODAY;$('crsubj').value=v.subject||'';$('crsum').value=v.summary||'';$('crcat').value=v.cat||'General';
+ $('cracts').value=crActs(v);$('crneed').checked=!!v.replyNeeded;$('crby').value=v.replyBy||'';$('crrt').value=v.replyTo||'';$('crdays').value=v.days||'';$('cramt').value=v.amount||'';$('crclosed').checked=!!v.closed;$('crclosedw').hidden=!CORR.edit;
+ $('crfiles').innerHTML=(v.files||[]).map(f=>`<span class="crchip">${esc(f.name)} <button type="button" class="lnk" data-crfdel="${v.id}|${f.fid}" aria-label="Remove file">✕</button></span>`).join('');$('crnew').innerHTML='';
+ $('crhd').textContent=CORR.edit?`Edit letter ${v.ref||v.id}`:reply?`Record reply to ${reply.ref||reply.id}`:'Record a letter';crNeed();F.scrollIntoView({behavior:'smooth',block:'start'})}
+function crNeed(){$('crbyw').style.visibility=$('crneed').checked?'':'hidden';if($('crneed').checked&&!$('crby').value)$('crby').value=crAdd($('crdate').value||TODAY,7)}
+async function crSave(){const dir=$('crform').dataset.dir||'in';const b={dir,party:$('crparty').value,name:$('crname').value.trim(),ref:$('crref').value.trim(),date:$('crdate').value,subject:$('crsubj').value.trim(),summary:$('crsum').value.trim(),cat:$('crcat').value,acts:crActIds($('cracts').value),replyNeeded:$('crneed').checked,replyBy:$('crneed').checked?$('crby').value:'',replyTo:$('crrt').value,days:+$('crdays').value||0,amount:+$('cramt').value||0,closed:$('crclosed').checked};
+ if(!b.date||!b.subject){crSay('Enter the letter date and subject.',true);return}
+ const id=CORR.edit||('L'+String(Math.max(0,...CORR.letters.map(l=>+l.id.slice(1)||0))+1).padStart(4,'0'));
+ $('crsave').disabled=true;try{crSay('Saving…');await apiFetch('/api/corr/'+id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  for(let i=0;i<CORR.files.length;i++){const f=CORR.files[i];crSay(`Uploading file ${i+1} of ${CORR.files.length}: ${f.name}…`);const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+   await apiFetch('/api/corr/'+id+'/file',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.name,mime:f.type,b64})})}
+  crSay(`Letter ${b.ref||id} saved${CORR.files.length?` with ${CORR.files.length} file${CORR.files.length>1?'s':''}`:''}${CORR.drive?' – copying to Google Drive':''}.`);$('crform').hidden=true;CORR.edit=null;CORR.files=[];await corrLoad(true)}
+ catch(e){crSay(e.message,true)}finally{$('crsave').disabled=false}}
+async function crOpenFile(id,fid){try{const r=await fetch(`/api/corr/file/${id}/${fid}`,{headers:authH()});if(!r.ok)throw new Error('HTTP '+r.status);const u=URL.createObjectURL(await r.blob());const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=(crById(id).files.find(f=>f.fid===fid)||{}).name||fid;a.click()}}catch(e){crSay('Could not open the file: '+e.message,true)}}
+function crExcel(){if(!window.XLSX)return;const rows=[['Letter id','Date','Received / sent','Party','From / to','Letter no.','Subject','Summary','Category','Linked activities','Reply needed','Reply by','In reply to','Replied by','Status','Delay days claimed','Claim amount (₹)','Files','Recorded by']];
+ crFiltered().slice().reverse().forEach(l=>{const s=crStatus(l);rows.push([l.id,l.date,l.dir==='in'?'Received':'Sent',crPartyName[l.party],l.name,l.ref,l.subject,l.summary,l.cat,crActs(l),l.replyNeeded?'Yes':'No',l.replyBy,l.replyTo?(crById(l.replyTo)||{}).ref||l.replyTo:'',crReplies(l.id).map(r=>r.ref||r.id).join(', '),s.t,l.days||'',l.amount||'',(l.files||[]).length,l.by])});
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[8,11,12,20,24,18,50,50,20,16,10,11,14,14,18,10,14,6,18].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Correspondence');XLSX.writeFile(wb,`CSTARI_correspondence_${TODAY}.xlsx`)}
+// ---- for the progress report
+function corrForReport(fromD,asOf,mode){if(!mode||mode==='none'||!CORR.loaded)return null;const ok=l=>mode==='all'||l.party==='client';const L=CORR.letters.filter(l=>ok(l)&&l.date<=asOf);
+ return {period:L.filter(l=>l.date>=fromD).sort((a,b)=>a.date<b.date?-1:1),
+  delay:L.filter(l=>/Hindrance|Extension/.test(l.cat)).sort((a,b)=>a.date<b.date?-1:1),
+  claims:mode==='all'?L.filter(l=>l.party==='vendor'&&(l.cat==='Claim'||l.amount>0||l.days>0)).sort((a,b)=>a.date<b.date?-1:1):[],
+  pending:L.filter(l=>['open','overdue'].includes(crStatus(l,asOf).k)).sort((a,b)=>(a.replyBy||'9')<(b.replyBy||'9')?-1:1),status:l=>crStatus(l,asOf),acts:crActs,party:l=>crPartyName[l.party]}}
+(function crWire(){const root=$('corr');if(!root)return;
+ $('cradd').addEventListener('click',()=>crOpen(null));$('crcancel').addEventListener('click',()=>{$('crform').hidden=true;CORR.edit=null});$('crsave').addEventListener('click',crSave);$('crxl').addEventListener('click',crExcel);
+ $('crdir').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;$('crform').dataset.dir=b.dataset.v;document.querySelectorAll('#crdir button').forEach(x=>x.classList.toggle('on',x===b))});
+ $('crneed').addEventListener('change',crNeed);$('crdate').addEventListener('change',()=>{if($('crneed').checked)$('crby').value=crAdd($('crdate').value||TODAY,7)});
+ $('crfadd').addEventListener('click',()=>$('crfin').click());
+ $('crfin').addEventListener('change',e=>{for(const f of e.target.files){if(f.size>10e6){crSay(f.name+' is over 10 MB – please compress it.',true);continue}CORR.files.push(f)}e.target.value='';$('crnew').innerHTML=CORR.files.map((f,i)=>`<span class="crchip new">${esc(f.name)} <button type="button" class="lnk" data-crnrm="${i}" aria-label="Remove">✕</button></span>`).join('')});
+ ['crfq','crfdir','crfparty','crfcat','crfst','crfmon'].forEach(k=>$(k).addEventListener(k==='crfq'?'input':'change',()=>{CORR.f={q:$('crfq').value,dir:$('crfdir').value,party:$('crfparty').value,cat:$('crfcat').value,st:$('crfst').value,mon:$('crfmon').value};crList()}));
+ root.addEventListener('click',async e=>{const t=e.target.closest('[data-crreply],[data-credit],[data-crdel],[data-crfile],[data-crgo],[data-crfdel],[data-crnrm]');if(!t)return;e.preventDefault();
+  if(t.dataset.crreply)return crOpen(null,crById(t.dataset.crreply));if(t.dataset.credit)return crOpen(crById(t.dataset.credit));
+  if(t.dataset.crfile){const [i,f]=t.dataset.crfile.split('|');return crOpenFile(i,f)}
+  if(t.dataset.crgo){CORR.f={q:t.dataset.crgo,dir:'',party:'',cat:'',st:'',mon:''};$('crfq').value=t.dataset.crgo;['crfdir','crfparty','crfcat','crfst','crfmon'].forEach(k=>$(k).value='');return crList()}
+  if(t.dataset.crnrm!=null){CORR.files.splice(+t.dataset.crnrm,1);$('crfin').dispatchEvent(new Event('change'));return}
+  if(t.dataset.crfdel){const [i,f]=t.dataset.crfdel.split('|');try{await apiFetch(`/api/corr/${i}/file/${f}`,{method:'DELETE'});t.parentElement.remove();await corrLoad(true)}catch(x){crSay(x.message,true)}return}
+  if(t.dataset.crdel){if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='Confirm delete';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Delete'}},3500);return}
+   try{await apiFetch('/api/corr/'+t.dataset.crdel,{method:'DELETE'});crSay('Letter deleted (its files moved to Drive trash).');await corrLoad(true)}catch(x){crSay(x.message,true)}}});
+})();
+
 
 // ================= PAGES (one section per tab) =================
 (()=>{const g=$('gantt');if(g&&!$('ganttpg')){const sec=document.createElement('section');sec.className='band';sec.id='ganttpg';const inn=document.createElement('div');inn.className='in';sec.appendChild(inn);$('dash').after(sec);inn.appendChild(g);g.querySelector('h2')&&(g.querySelector('h2').style.marginTop='0')}})();
-const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',editor:'editor',users:'users'};
+const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',corr:'corr',editor:'editor',users:'users'};
 function showPage(h,scroll){let key=PAGES[h]?h:'dash';if(window.pageAllowed&&!window.pageAllowed(key))key='dash';const sid=PAGES[key];Object.values(PAGES).forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('pgoff',id!==sid);el.classList.toggle('pgon',id===sid)});
  document.querySelectorAll('nav.sec a[href^="#"]').forEach(a=>{const on=a.getAttribute('href')==='#'+key&&!a.classList.contains('xl');a.classList.toggle('cur',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scroll!==false)window.scrollTo({top:0,behavior:'instant'});
- requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}else if(key==='billing'){billLoad()}}catch(e){}});
+ requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}else if(key==='billing'){billLoad()}else if(key==='corr'){corrLoad()}}catch(e){}});
  const t=document.title.split(' · ')[0];const lbl=document.querySelector(`nav.sec a[href="#${key}"]:not(.xl)`);document.title=t+(lbl&&key!=='dash'?' · '+lbl.textContent:'')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!PAGES[h])return;e.preventDefault();if(location.hash!=='#'+h){try{history.pushState(null,'','#'+h)}catch(_){} }showPage(h)});
 window.addEventListener('popstate',()=>showPage(location.hash.slice(1)));window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
@@ -2019,6 +2151,13 @@ async function wordReport(btn){
   P('',{after:80}),P('Activities forecast to finish later than baseline',{b:true,size:20,c:INK,keep:true}),
   ...(lateA.length?[tbl(['ID','Activity','Baseline finish','Forecast finish','Variance','Float left'],lateA.slice(0,18).map(a=>{const f=fcR.F[a.id],v=f.e-a.ef,fl=a.tf-v;return [{t:lbl(a.id),c:a.crit?RED:'222222',b:a.crit},a.name,fmt(a.finish),fmt(fFinish(a,f)),{t:sgn(v)+' d',c:RED,b:true,al:AlignmentType.RIGHT},{t:fl+' d',c:fl<0?RED:'222222',b:fl<0,al:AlignmentType.RIGHT}]}),[6,42,15,15,10,12]),P(lateA.length>18?`Showing 18 of ${lateA.length} late activities, largest variance first. Negative float left = now delays completion.`:'Negative float left = the activity now delays completion.',{size:15,c:MUT,i:true,before:60})]:[P('No activity is forecast to finish late.',{i:true,c:MUT})]),
   ...(U.length?[P('',{after:80}),P('Schedule update history',{b:true,size:20,c:INK,keep:true}),tbl(['Data date','Forecast completion','Delay','Slip in window','Progress','SPI(t)','Note'],(()=>{let pd=0;return [...U].sort((a,b)=>a.dataDate<b.dataDate?-1:1).filter(u=>u.dataDate<=asOf).map(u=>{const sl=u.delay-pd;pd=u.delay;return [{t:fmt(u.dataDate),b:true},fmt(u.finish),{t:sgn(u.delay)+' d',c:u.delay>0?RED:GRN,b:true},sl?sgn(sl)+' d':'0',u.pct.toFixed(1)+'%',u.spit==null?'–':u.spit.toFixed(2),u.note||'–']})})(),[14,16,10,11,11,9,29])]:[])];
+ // ---------- 5b CORRESPONDENCE
+ const CRD=(()=>{try{return corrForReport(from,asOf,$('rcorr')?$('rcorr').value:'client')}catch(e){return null}})();
+ const corrS=!CRD?[]:[...H1('Correspondence'),P(`Letters ${$('rcorr').value==='all'?'exchanged with the client and with vendors':'exchanged with the client'} that bear on progress, delay and claims. Full copies are filed in the project's Google Drive correspondence folder.`,{c:MUT,size:18}),
+  P('Letters during the period',{b:true,size:20,c:INK,keep:true}),...(CRD.period.length?[tbl(['Date','Letter no.','In / out','From / to','Subject','Category','Status'],CRD.period.map(l=>{const s=CRD.status(l);return [fmt(l.date),{t:l.ref||l.id,b:true},l.dir==='in'?'In':'Out',(l.name||CRD.party(l)),l.subject,l.cat,{t:s.t,c:s.k==='overdue'?RED:s.k==='replied'?GRN:'222222',b:s.k==='overdue'}]}),[11,15,9,15,28,12,10])]:[P('No letters recorded in the period.',{i:true,c:MUT})]),
+  P('',{after:80}),P('Letters supporting delay and extension of time (to date)',{b:true,size:20,c:INK,keep:true}),...(CRD.delay.length?[tbl(['Date','Letter no.','From / to','Subject','Activities','Days'],CRD.delay.map(l=>[fmt(l.date),{t:l.ref||l.id,b:true},`${l.dir==='in'?'From':'To'} ${l.name||CRD.party(l)}`,l.subject,CRD.acts(l)||'–',{t:l.days?String(l.days):'–',al:AlignmentType.RIGHT,b:!!l.days}]),[11,16,18,35,10,10]),P(`Days claimed in these letters: ${CRD.delay.reduce((a,l)=>a+(+l.days||0),0)}. Read with the hindrance register in the delay analysis above.`,{size:15,c:MUT,i:true,before:60})]:[P('No delay or extension-of-time letters recorded.',{i:true,c:MUT})]),
+  ...(CRD.claims.length?[P('',{after:80}),P('Claims and notices to vendors (internal)',{b:true,size:20,c:INK,keep:true}),tbl(['Date','Letter no.','Vendor','Subject','Days','Amount (₹)','Status'],CRD.claims.map(l=>[fmt(l.date),{t:l.ref||l.id,b:true},l.name||'–',l.subject,l.days?String(l.days):'–',l.amount?Number(l.amount).toLocaleString('en-IN'):'–',CRD.status(l).t]),[11,15,15,29,8,12,10])]:[]),
+  P('',{after:80}),P('Replies outstanding',{b:true,size:20,c:INK,keep:true}),...(CRD.pending.length?[tbl(['Letter','Date','From / to','Subject','Reply by','Status'],CRD.pending.map(l=>{const s=CRD.status(l);return [{t:l.ref||l.id,b:true},fmt(l.date),l.name||CRD.party(l),l.subject,l.replyBy?fmt(l.replyBy):'–',{t:s.t,c:s.k==='overdue'?RED:'B7791F',b:true}]}),[15,11,18,32,11,13])]:[P('No replies outstanding.',{i:true,c:MUT})])];
  // ---------- 6 LOOK-AHEAD
  const LA=A.filter(a=>a.dur&&a.es<=n+30&&a.ef>n+1&&st[a.id].p<100);
  const la=[...H1('Look-ahead – next 30 days'),P(`Activities planned to be worked on between ${fmt(dateOf(n+1))} and ${fmt(dateOf(n+30))}, with the progress they should reach by the end of the window.`,{c:MUT,size:18}),
@@ -2037,7 +2176,7 @@ async function wordReport(btn){
  const header=new Header({children:[para([run('CSTARI AUDITORIUM  ·  ',{size:15,b:true,c:RED,sp:10}),run(`${typeName} progress report ${repNo}  ·  as of ${fmt(asOf)}`,{size:15,c:MUT})],{border:{bottom:{style:BorderStyle.SINGLE,size:4,color:RULE,space:4}},after:0})]});
  const footer=new Footer({children:[new Paragraph({alignment:AlignmentType.RIGHT,children:[run(`3Gi Vista  ·  Powered by 3Gi Automation  ·  ${BR.mail}  ·  ${BR.ph}  ·  Page `,{size:15,c:MUT}),new TextRun({children:[PageNumber.CURRENT],font:'Arial',size:15,color:MUT}),run(' of ',{size:15,c:MUT}),new TextRun({children:[PageNumber.TOTAL_PAGES],font:'Arial',size:15,color:MUT})]})]});
  const doc=new Document({creator:prep||'Site team',title:`CSTARI Auditorium – ${typeName} progress report ${repNo}`,description:'Progress and concerns report',styles:{default:{document:{run:{font:'Arial',size:20,color:'222222'}}}},
-  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:800,right:800}},titlePage:true},headers:{default:header,first:new Header({children:[]})},footers:{default:footer,first:footer},children:[...cover,...sum,...glance,...evS,...ms,...wd,...cn,...delS,...la,...aa,...rk,
+  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:720,bottom:720,left:800,right:800}},titlePage:true},headers:{default:header,first:new Header({children:[]})},footers:{default:footer,first:footer},children:[...cover,...sum,...glance,...evS,...ms,...wd,...cn,...delS,...corrS,...la,...aa,...rk,
    para('',{after:240}),
    new Table({width:{size:CWID,type:WidthType.DXA},rows:[new TableRow({children:[cell([para([new ImageRun({data:LG,transformation:{width:40,height:40}}),run('   3Gi Vista  ·  Powered by 3Gi Automation',{size:22,b:true,c:'C2410C'})],{after:80,img:true}),para([run('For support, demos or licensing contact  ',{size:19,c:MUT}),run(BR.mail,{size:19,b:true}),run('   ·   ',{size:19,c:MUT}),run(BR.ph,{size:19,b:true}),run('   ·   '+BR.web,{size:19,c:MUT})],{after:0})],{fill:'FFF4EA',m:200})]})]})]}]});
  rsay('Packaging document…');const blob=await Packer.toBlob(doc);

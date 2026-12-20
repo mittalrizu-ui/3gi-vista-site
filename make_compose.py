@@ -21,13 +21,13 @@ chunks = [b[i:i + 100000] for i in range(0, len(b), 100000)]
 conf = f'''server {{
   listen 80;
   resolver 127.0.0.11 valid=60s ipv6=off;
-  client_max_body_size 8m;
+  client_max_body_size 24m;
   root /srv;
   gzip on; gzip_types text/html application/javascript text/css image/svg+xml; gzip_min_length 1024;
   location = / {{ try_files /index.html =404; add_header Cache-Control "no-cache"; }}
   location = /index.html {{ add_header Cache-Control "no-cache"; }}
   location /assets/ {{ try_files $uri @netlify; add_header Cache-Control "public, max-age=3600"; }}
-  location ~ ^/api/(bill|photos)(/|$) {{
+  location ~ ^/api/(bill|photos|corr)(/|$) {{
     set $bill 3gi-vista-billing;
     proxy_pass http://$bill:8090;
     proxy_http_version 1.1;
