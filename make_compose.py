@@ -30,7 +30,16 @@ conf = f'''server {{
     proxy_set_header Authorization $http_authorization;
     proxy_read_timeout 60s;
   }}
-  location / {{ try_files /__none__ @netlify; }}
+  location /api/ {{
+    set $api api;
+    proxy_pass http://$api:8091;
+    proxy_http_version 1.1;
+    proxy_set_header Host {DOM};
+    proxy_set_header X-Forwarded-Host {DOM};
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_read_timeout 90s;
+  }}
+  location / {{ try_files $uri @netlify; }}
   location @netlify {{
     set $up {UP};
     proxy_pass https://$up;
@@ -53,14 +62,21 @@ cmd = ['sh', '-c', script, 'vista'] + chunks
 labels = ['traefik.enable=true', f'traefik.http.routers.vista-cstari.rule=Host(`{DOM}`)', 'traefik.http.routers.vista-cstari.entrypoints=websecure',
           'traefik.http.routers.vista-cstari.tls=true', 'traefik.http.routers.vista-cstari.tls.certresolver=letsencrypt',
           f'traefik.http.routers.vista-cstari.tls.domains[0].main={DOM}', 'traefik.http.services.vista-cstari.loadbalancer.server.port=80']
+asrc = {n: base64.b64encode(open(os.path.join(HERE, 'api', n), 'rb').read()).decode() for n in ('server.mjs', 'vista.bundle.mjs', 'blobs-shim.mjs')}
+acmd = ['sh', '-c', 'mkdir -p /app && cd /app && ' + ' && '.join(f'echo {v} | base64 -d > {n}' for n, v in asrc.items()) + ' && exec node server.mjs']
 bsrc = base64.b64encode(open(os.path.join(HERE, 'billing', 'server.mjs'), 'rb').read()).decode()
 bcmd = ['sh', '-c', 'mkdir -p /app && echo ' + bsrc + ' | base64 -d > /app/server.mjs && exec node /app/server.mjs']
-y = ('services:\n  billing:\n    image: node:22-alpine\n    container_name: 3gi-vista-billing\n    restart: unless-stopped\n'
-     '    environment:\n      - DATA_DIR=/data\n      - ME_URL=https://' + UP + '/api/me\n      - SHEET_URL=${SHEET_URL:-}\n      - PHOTO_SECRET=${PHOTO_SECRET:-}\n'
+y = ('services:\n  api:\n    image: node:22-alpine\n    container_name: 3gi-vista-api\n    restart: unless-stopped\n'
+     '    environment:\n      - PORT=8091\n      - DATA_DIR=/data\n      - VISTA_SHEET_URL=${VISTA_SHEET_URL:-}\n      - VISTA_SHEET_SECRET=${VISTA_SHEET_SECRET:-}\n'
+     '      - VISTA_SESSION_SECRET=${VISTA_SESSION_SECRET:-}\n      - VISTA_ADMIN_USER=${VISTA_ADMIN_USER:-admin}\n      - VISTA_ADMIN_PASSWORD=${VISTA_ADMIN_PASSWORD:-}\n'
+     '    volumes:\n      - vista-api:/data\n'
+     '    command: ' + json.dumps(acmd) + '\n'
+     '  billing:\n    image: node:22-alpine\n    container_name: 3gi-vista-billing\n    restart: unless-stopped\n'
+     '    environment:\n      - DATA_DIR=/data\n      - ME_URL=http://api:8091/api/me\n      - SHEET_URL=${VISTA_SHEET_URL:-}\n      - PHOTO_SECRET=${VISTA_SHEET_SECRET:-}\n'
      '    volumes:\n      - vista-billing:/data\n'
      '    command: ' + json.dumps(bcmd) + '\n'
-     '  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n    depends_on:\n      - billing\n'
+     '  vista:\n    image: nginx:alpine\n    container_name: 3gi-vista-cstari\n    restart: unless-stopped\n    depends_on:\n      - billing\n      - api\n'
      '    command: ' + json.dumps(cmd) + '\n    labels:\n' + ''.join(f'      - {l}\n' for l in labels) +
-     'volumes:\n  vista-billing:\n')
+     'volumes:\n  vista-billing:\n  vista-api:\n')
 open(os.path.join(HERE, 'docker-compose.yaml'), 'w').write(y)
 print(f'docker-compose.yaml: {len(y) // 1024} KB, {len(chunks)} chunks')
