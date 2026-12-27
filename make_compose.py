@@ -27,6 +27,24 @@ conf = f'''server {{
   location = / {{ try_files /index.html =404; add_header Cache-Control "no-cache"; }}
   location = /index.html {{ add_header Cache-Control "no-cache"; }}
   location /assets/ {{ try_files $uri @netlify; add_header Cache-Control "public, max-age=3600"; }}
+  location ~ ^/api/photos/[0-9-]+/video$ {{
+    set $bill 3gi-vista-billing;
+    client_max_body_size 310m;
+    proxy_request_buffering off;
+    proxy_pass http://$bill:8090;
+    proxy_http_version 1.1;
+    proxy_set_header Authorization $http_authorization;
+    proxy_read_timeout 1800s;
+    proxy_send_timeout 1800s;
+  }}
+  location ~ ^/api/photos/vs/ {{
+    set $bill 3gi-vista-billing;
+    proxy_pass http://$bill:8090;
+    proxy_http_version 1.1;
+    proxy_set_header Range $http_range;
+    proxy_buffering off;
+    proxy_read_timeout 600s;
+  }}
   location ~ ^/api/(bill|photos|corr)(/|$) {{
     set $bill 3gi-vista-billing;
     proxy_pass http://$bill:8090;

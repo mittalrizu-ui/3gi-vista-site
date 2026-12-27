@@ -4,6 +4,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
 
 const PORT = Number(process.env.PORT || 8090);
 const DIR = process.env.DATA_DIR || '/data';
@@ -118,6 +120,7 @@ async function driveSync() {
   try {
     for (const [id, v] of Object.entries(DB.photos || {})) {
       try {
+        if (v.kind === 'video' && !v.driveId) { await vidToDrive(id, v); continue; }
         if (!v.driveId) {
           const f = path.join(PH, id + '.jpg'); if (!fs.existsSync(f)) continue;
           const o = await gas('photo_put', { id, date: v.date, b64: fs.readFileSync(f).toString('base64'), meta: { cap: v.cap, act: v.act, by: v.by, at: v.at, taken: v.taken } });
@@ -150,6 +153,37 @@ async function driveSync() {
   } finally { syncing = false; }
 }
 setInterval(driveSync, 5 * 60e3).unref?.();
+// ---------- site videos: stored on the VPS, then sent to Google Drive with a resumable upload opened by the Apps Script bridge
+const VMAX = 300 * 1024 * 1024, VDAY = 15;
+const VEXT = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp', 'video/x-matroska': 'mkv', 'video/x-msvideo': 'avi' };
+const vidFile = (id, v) => path.join(PH, id + '.' + (v.ext || 'mp4'));
+async function vidToDrive(id, v) {
+  const f = vidFile(id, v); if (!fs.existsSync(f)) return;
+  const size = fs.statSync(f).size;
+  const o = await gas('vid_start', { id, date: v.date, mime: v.mime, size, ext: v.ext, meta: { cap: v.cap, act: v.act, by: v.by, at: v.at, taken: v.taken } });
+  if (!o.uploadUrl) throw new Error('Drive did not open an upload');
+  const r = await fetch(o.uploadUrl, { method: 'PUT', headers: { 'content-type': v.mime, 'content-length': String(size) }, body: Readable.toWeb(fs.createReadStream(f)), duplex: 'half' });
+  const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch {}
+  if (!r.ok || !j.id) throw new Error('Drive upload failed ' + r.status + ' ' + t.slice(0, 120));
+  const d = await gas('vid_done', { id, fileId: j.id, date: v.date, meta: { cap: v.cap, act: v.act, by: v.by, at: v.at, taken: v.taken } });
+  v.driveId = j.id; v.driveUrl = d.url || ('https://drive.google.com/file/d/' + j.id + '/view'); v.metaDirty = false; v.driveErr = undefined;
+  save('drive', `Video ${id} saved to Google Drive`);
+}
+// signed, short-lived links so the browser's <video> can stream (it cannot send the bearer token)
+const VSIG = crypto.randomBytes(24);
+const vsign = (id, exp) => crypto.createHmac('sha256', VSIG).update(id + '.' + exp).digest('base64url').slice(0, 32);
+function streamFile(req, res, f, mime) {
+  const size = fs.statSync(f).size, rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+  if (rg) {
+    let a = rg[1] === '' ? size - Number(rg[2]) : Number(rg[1]), b = rg[1] !== '' && rg[2] !== '' ? Number(rg[2]) : size - 1;
+    if (!(a >= 0 && a < size)) { res.writeHead(416, { 'content-range': `bytes */${size}` }); return res.end(); }
+    b = Math.min(b, size - 1);
+    res.writeHead(206, { 'content-type': mime, 'content-range': `bytes ${a}-${b}/${size}`, 'accept-ranges': 'bytes', 'content-length': b - a + 1, 'cache-control': 'private, max-age=3600' });
+    return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { 'content-type': mime, 'content-length': size, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600' });
+  return fs.createReadStream(f).pipe(res);
+}
 setTimeout(driveSync, 5000);
 function jpeg(b64, max) {
   const b = Buffer.from(String(b64 || ''), 'base64');
@@ -162,7 +196,7 @@ async function photos(req, res, p, u, body, me) {
   // list: GET /api/photos?from=YYYY-MM-DD&to=YYYY-MM-DD
   if (!p.length && req.method === 'GET') {
     const from = dt(u.searchParams.get('from')) || '0000-00-00', to = dt(u.searchParams.get('to')) || '9999-99-99';
-    const list = Object.entries(DB.photos).filter(([, v]) => v.date >= from && v.date <= to).map(([id, v]) => ({ id, date: v.date, cap: v.cap, act: v.act, by: v.by, user: v.user, at: v.at, taken: v.taken, w: v.w, h: v.h, drive: v.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: v.driveUrl || '' }))
+    const list = Object.entries(DB.photos).filter(([, v]) => v.date >= from && v.date <= to).map(([id, v]) => ({ id, kind: v.kind || 'photo', dur: v.dur, size: v.size, local: v.kind === 'video' ? fs.existsSync(vidFile(id, v)) : undefined, date: v.date, cap: v.cap, act: v.act, by: v.by, user: v.user, at: v.at, taken: v.taken, w: v.w, h: v.h, drive: v.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: v.driveUrl || '' }))
       .sort((a, b) => (a.date === b.date ? (a.at < b.at ? -1 : 1) : a.date < b.date ? -1 : 1));
     return send(res, 200, { photos: list, drive: driveOn() });
   }
@@ -171,13 +205,29 @@ async function photos(req, res, p, u, body, me) {
     const id = p[1];
     if (!PID.test(id || '') || !DB.photos[id]) return send(res, 404, { error: 'Not found' });
     const f = path.join(PH, id + (u.searchParams.get('t') ? '.t.jpg' : '.jpg'));
-    if (!fs.existsSync(f) && DB.photos[id].driveId && driveOn()) {
+    if (!fs.existsSync(f) && DB.photos[id].driveId && DB.photos[id].kind !== 'video' && driveOn()) {
       try { const o = await gas('photo_get', { fileId: DB.photos[id].driveId }); fs.writeFileSync(path.join(PH, id + '.jpg'), Buffer.from(o.b64, 'base64')); } catch (e) { console.error('drive get', id, e.message); }
     }
     const g = fs.existsSync(f) ? f : path.join(PH, id + '.jpg');
     if (!fs.existsSync(g)) return send(res, 404, { error: 'Not found' });
     res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' });
     return fs.createReadStream(g).pipe(res);
+  }
+  // video link: GET /api/photos/vlink/<id> -> short-lived URL for <video src>
+  if (p[0] === 'vlink' && req.method === 'GET') {
+    const id = p[1], v = DB.photos[id];
+    if (!PID.test(id || '') || !v || v.kind !== 'video') return send(res, 404, { error: 'Not found' });
+    if (!fs.existsSync(vidFile(id, v))) return send(res, 200, { url: '', drive: v.driveUrl || '' });
+    const exp = Date.now() + 6 * 3600e3;
+    return send(res, 200, { url: `/api/photos/vs/${id}?e=${exp}&s=${vsign(id, exp)}`, drive: v.driveUrl || '' });
+  }
+  // poster frame for a video: POST /api/photos/<id>/poster {thumb, img}
+  if (req.method === 'POST' && p[1] === 'poster' && PID.test(p[0] || '') && DB.photos[p[0]]) {
+    const v = DB.photos[p[0]]; if (v.user !== me.id && !['admin', 'planner'].includes(role)) return send(res, 403, { error: 'Not yours' });
+    const th = jpeg(body.thumb, 400_000), im = jpeg(body.img, 2_000_000);
+    if (th) fs.writeFileSync(path.join(PH, p[0] + '.t.jpg'), th);
+    if (im) fs.writeFileSync(path.join(PH, p[0] + '.jpg'), im);
+    return send(res, 200, { ok: true });
   }
   // upload: POST /api/photos/<date>  {img, thumb, cap, act, taken}
   if (req.method === 'POST' && DATE.test(p[0] || '')) {
@@ -211,6 +261,7 @@ async function photos(req, res, p, u, body, me) {
   if (req.method === 'DELETE') {
     if (!(mine || boss) || !CAN.photo.includes(role)) return send(res, 403, { error: 'You can only delete your own photos' });
     for (const s of ['.jpg', '.t.jpg']) { try { fs.renameSync(path.join(PH, id + s), path.join(PH, 'deleted-' + id + s)); } catch {} }
+    if (old.kind === 'video') { try { fs.unlinkSync(vidFile(id, old)); } catch {} }
     DB.photoTrash = DB.photoTrash || [];
     if (old.driveId) DB.photoTrash.push({ id, fileId: old.driveId, by: name });
     delete DB.photos[id];
@@ -304,8 +355,34 @@ http.createServer(async (req, res) => {
     const isPhoto = u.pathname.startsWith('/api/photos'), isCorr = u.pathname.startsWith('/api/corr');
     const p = u.pathname.replace(/^\/api\/(bill|photos|corr)\/?/, '').split('/').filter(Boolean);
     if (p[0] === 'health') return send(res, 200, { ok: true });
+    if (isPhoto && p[0] === 'vs' && req.method === 'GET') {
+      const id = p[1], v = DB.photos[id], e = Number(u.searchParams.get('e') || 0), sg = u.searchParams.get('s') || '';
+      if (!v || v.kind !== 'video' || e < Date.now() || sg.length !== 32 || !crypto.timingSafeEqual(Buffer.from(sg), Buffer.from(vsign(id, e)))) return send(res, 403, { error: 'Link expired – reopen the video' });
+      const f = vidFile(id, v); if (!fs.existsSync(f)) return send(res, 404, { error: 'Video is in Google Drive' });
+      return streamFile(req, res, f, v.mime || 'video/mp4');
+    }
     const me = await who(req);
     if (!me) return send(res, 401, { error: 'Please sign in' });
+    // raw video upload: POST /api/photos/<date>/video?cap=&dur=&w=&h=&taken=  (body = the video file)
+    if (isPhoto && req.method === 'POST' && DATE.test(p[0] || '') && p[1] === 'video') {
+      if (!CAN.photo.includes(me.role)) return send(res, 403, { error: 'Your role cannot add site videos' });
+      const date = p[0], mime = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase(), ext = VEXT[mime];
+      if (!ext) return send(res, 400, { error: 'Use an MP4, MOV, WebM or 3GP video' });
+      const len = Number(req.headers['content-length'] || 0);
+      if (len > VMAX) return send(res, 413, { error: 'Video is larger than 300 MB – trim it or record at a lower quality' });
+      if (Object.values(DB.photos).filter((v) => v.date === date && v.kind === 'video').length >= VDAY) return send(res, 400, { error: `Limit reached: ${VDAY} videos per day` });
+      const id = 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tmp = path.join(PH, id + '.part');
+      let n = 0, over = false;
+      await new Promise((ok, no) => { const w = fs.createWriteStream(tmp); req.on('data', (c) => { n += c.length; if (n > VMAX && !over) { over = true; req.unpipe(w); w.destroy(); req.resume(); } }); req.pipe(w); w.on('finish', ok); w.on('close', ok); w.on('error', no); req.on('error', no); });
+      if (over || n < 1000) { try { fs.unlinkSync(tmp); } catch {} return send(res, over ? 413 : 400, { error: over ? 'Video is larger than 300 MB' : 'The video could not be read' }); }
+      const q = (k, m) => String(u.searchParams.get(k) || '').slice(0, m);
+      DB.photos[id] = { kind: 'video', mime, ext, date, cap: q('cap', 300), act: q('act', 12), by: me.name || me.id, user: me.id, at: new Date().toISOString(), taken: q('taken', 30), dur: Math.max(0, Math.min(36000, Number(q('dur', 8)) || 0)), w: Number(q('w', 6)) || 0, h: Number(q('h', 6)) || 0, size: n };
+      fs.renameSync(tmp, vidFile(id, DB.photos[id]));
+      save(me.id, `Video ${id} added for ${date} (${Math.round(n / 1e5) / 10} MB)`);
+      if (driveOn()) setTimeout(driveSync, 4000);
+      const v = DB.photos[id];
+      return send(res, 200, { ok: true, photo: { id, kind: 'video', local: true, dur: v.dur, size: n, date, cap: v.cap, act: v.act, by: v.by, user: v.user, at: v.at, taken: v.taken, drive: driveOn() ? 'pending' : 'off', driveUrl: '' } });
+    }
     let body = {};
     if (req.method === 'PUT' || req.method === 'POST') {
       const LIM = isCorr ? 16_000_000 : isPhoto ? 6_000_000 : 1_500_000;
