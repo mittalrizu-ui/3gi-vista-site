@@ -150,6 +150,9 @@ section.band.pgoff{display:none!important}section.band.pgon{padding-top:30px!imp
 body.locked{overflow:hidden}
 .who{font-size:13px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.who b{color:var(--ink)}.lnk{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:28px}
 .rolepill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}.r-admin{color:#c8371e}.r-planner{color:#2563eb}.r-site{color:#b7791f}.r-client{color:#1f7a4f}
+.vstack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#eee;margin:0 0 10px}.vstack i{display:block;height:100%}.vleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.vleg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}.vleg small{color:var(--mut)}
+.vsum2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}.vbars{display:flex;gap:10px;align-items:flex-end;overflow-x:auto;padding-bottom:4px}.vb{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:74px;font-size:12px;text-align:center}.vb i{display:block;width:34px;background:var(--acc,#e0621a);border-radius:4px 4px 0 0}.vb b{font-size:13px}.vb small{color:var(--mut)}.vtot td{border-top:2px solid var(--ink);background:#faf8f4}
+@media(max-width:900px){.vsum2{grid-template-columns:1fr}}
 .bkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 14px}.bkpis>div{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px}.bkpis span{display:block;font-size:12px;color:var(--mut);font-weight:600}.bkpis b{display:block;font-size:20px;margin:2px 0}.bkpis b.good{color:#1f7a4f}.bkpis b.warn{color:var(--warn)}.bkpis small{font-size:12px;color:var(--mut)}.bkpis .bempty{grid-column:1/-1}
 .btabs{display:flex;gap:6px;border-bottom:1px solid var(--rule);margin:0 0 12px;flex-wrap:wrap}.btabs button{border:0;background:none;padding:10px 16px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;min-height:44px}.btabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--crit)}
 .bcard{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:14px 16px;margin:0 0 12px}.bcard>summary{cursor:pointer;font-weight:700;min-height:28px}
@@ -322,7 +325,7 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div></header>
 
 <nav class="sec" aria-label="Sections"><div class="in">
-<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#corr">Correspondence</a><a href="#editor">Edit schedule</a><a href="#users" hidden>Users</a>
+<a href="#dash">Dashboard</a><a href="#gantt">Gantt &amp; S-curve</a><a href="#model">Drawings &amp; 3D</a><a href="#reports">Reports</a><a href="#entry">Daily entry &amp; log</a><a href="#forecast">Forecast &amp; delay</a><a href="#milestones">Milestones</a><a href="#register">Register</a><a href="#corr">Correspondence</a><a href="#editor">Edit schedule</a><a href="#visits" hidden>My visits</a><a href="#users" hidden>Users</a>
 <a class="xl" href="#reports" style="display:inline-flex;align-items:center;opacity:1;border:0;padding:0 14px">Word &amp; Excel reports</a></div></nav>
 
 <section class="band" id="dash"><div class="in">
@@ -473,6 +476,40 @@ input[type=range],input[type=checkbox]{accent-color:#c2410c}
 </div>
 </div></section>
 
+<section class="band" id="visits" style="padding-top:0"><div class="in">
+<h2>My visits <span class="pill" style="vertical-align:middle;font-size:13px">Admin only</span></h2><p class="lede">Every trip to the project – dates, route, purpose and what it cost – with the bills filed in Google Drive. Only the admin login can see this page.</p>
+<div class="bkpis" id="viskpi"></div>
+<div id="vissum"></div>
+<div class="ctl" style="margin:0 0 12px;align-items:flex-end"><button class="btn pri" id="visadd" type="button">+ Add visit</button><button class="btn" id="visxl" type="button">Download (Excel)</button><p class="status" id="vist" role="status" aria-live="polite" style="margin:0"></p></div>
+<div class="bcard" id="visform" hidden><h3 id="vishd" style="margin:0 0 10px">Add a visit</h3>
+ <div class="bgrid">
+  <label class="f">Left on<input type="date" id="visd1"></label>
+  <label class="f">Returned on<input type="date" id="visd2"></label>
+  <label class="f">Traveller<input id="viswho" maxlength="80" placeholder="Your name"></label>
+  <label class="f">Mode<select id="vismode"></select></label>
+  <label class="f">From<input id="visfrom" maxlength="80" placeholder="e.g. Delhi"></label>
+  <label class="f">To<input id="visto" maxlength="80" placeholder="e.g. CSTARI site, Kolkata"></label>
+  <label class="f" style="grid-column:span 2">Purpose<select id="vispur"></select></label>
+  <label class="f">Travel (₹)<input type="number" id="visc_travel" min="0" step="any" placeholder="Flight / train / fuel"></label>
+  <label class="f">Stay (₹)<input type="number" id="visc_stay" min="0" step="any" placeholder="Hotel"></label>
+  <label class="f">Food / DA (₹)<input type="number" id="visc_food" min="0" step="any" placeholder="0"></label>
+  <label class="f">Local conveyance (₹)<input type="number" id="visc_local" min="0" step="any" placeholder="Cab, auto"></label>
+  <label class="f">Other (₹)<input type="number" id="visc_other" min="0" step="any" placeholder="0"></label>
+  <div class="f" id="vistot" style="align-self:end;font-size:17px;padding-bottom:10px"></div>
+  <label class="f" style="grid-column:1/-1">Met / work done<input id="vismet" maxlength="200" placeholder="e.g. Pile load test witnessed with AE CPWD; reviewed zone B piling"></label>
+  <label class="f" style="grid-column:1/-1">Notes<textarea id="visnotes" rows="2" maxlength="1500"></textarea></label>
+ </div>
+ <label class="f" style="display:flex;gap:8px;align-items:center;min-height:44px;margin:8px 0 0"><input type="checkbox" id="visbill" style="width:20px;height:20px"> Billable to client</label>
+ <div style="margin-top:10px"><input type="file" id="visfin" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.heic,.webp,.doc,.docx,.xls,.xlsx"><button class="btn" id="visfadd" type="button">📎 Attach bills / tickets</button> <span id="visfiles"></span><span id="visnew"></span>
+  <p class="note" style="margin:6px 0 0">Tickets, hotel and cab bills – PDF or photo, up to 10 MB each. Filed in Google Drive under "3Gi Vista – CSTARI visits (admin)" → month.</p></div>
+ <div class="ctl" style="margin-top:12px"><button class="btn pri" id="vissave" type="button">Save visit</button><button class="btn" id="viscancel" type="button">Cancel</button></div></div>
+<div class="ctl crflt" style="margin:6px 0 10px;align-items:flex-end">
+ <label class="f">Search<input id="visfq" placeholder="Place, purpose, notes"></label>
+ <label class="f">Year<select id="visfyr"></select></label>
+ <label class="f">Purpose<select id="visfpur"></select></label>
+ <span id="viscount" class="note" style="margin:0 0 10px"></span></div>
+<div class="bscroll" id="vislist" style="overflow:auto"></div>
+</div></section>
 <section class="band" id="corr" style="padding-top:0"><div class="in">
 <h2>Correspondence</h2><p class="lede">Every letter received from and sent to the client, vendors and others – with the scanned copy filed in Google Drive, replies linked to the letters they answer, and overdue replies flagged. Delay and claim letters feed the progress report.</p>
 <div class="bkpis" id="crkpi"></div>
@@ -1570,7 +1607,7 @@ mdShow();window.MDREADY=true;
 
 // ================= LOGIN & ROLES (3Gi Vista) =================
 const ROLE_LBL={admin:'Admin',planner:'Planner / PM',site:'Site engineer',client:'Client (CPWD) / viewer'};
-const PAGE_ROLES={dash:'*',corr:['admin','planner','site'],gantt:'*',model:'*',reports:'*',milestones:'*',register:['admin','planner','site'],entry:['admin','planner','site'],forecast:['admin','planner'],editor:['admin','planner'],users:['admin']};
+const PAGE_ROLES={dash:'*',visits:['admin'],corr:['admin','planner','site'],gantt:'*',model:'*',reports:'*',milestones:'*',register:['admin','planner','site'],entry:['admin','planner','site'],forecast:['admin','planner'],editor:['admin','planner'],users:['admin']};
 function pageAllowed(k){const r=PAGE_ROLES[k];if(!r)return true;let rest;try{rest=REST}catch(e){return true}if(!rest)return k!=='users';if(!ME)return false;return r==='*'||r.includes(ME.role)}
 window.pageAllowed=pageAllowed;
 function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{drawStip()}catch(e){}
@@ -1578,9 +1615,9 @@ function applyRole(){const on=REST&&ME;canWrite=!!(on&&ME.role!=='client');try{d
  const w=$('who');if(w){w.hidden=!on;if(on)w.innerHTML=`<span>Signed in as <b>${esc(ME.name||ME.id)}</b> · <span class="rolepill r-${ME.role}">${ROLE_LBL[ME.role]||ME.role}</span></span><span class="whoact">${ME.builtin?'':'<button type="button" class="lnk" id="whopw">Change password</button> · '}<button type="button" class="lnk" id="whoout">Sign out</button></span>`}
  if($('fb'))$('fb').value=ME?(ME.name||ME.id):'';
  if(typeof showPage==='function'){const k=location.hash.slice(1);if(!pageAllowed(PAGES[k]?k:'dash'))showPage('dash',false)}
- if(on&&location.hash==='#billing'){try{billLoad()}catch(e){}}if(on){try{phLoad()}catch(e){}try{corrLoad()}catch(e){}}if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
+ if(on&&location.hash==='#billing'){try{billLoad()}catch(e){}}if(on){try{phLoad()}catch(e){}try{corrLoad()}catch(e){}try{if(ME&&ME.role==='admin')visLoad()}catch(e){}}if($('fs'))$('fs').disabled=!canWrite;if($('ssyncbox'))$('ssyncbox').hidden=!canWrite}
 function showLogin(msg){const l=$('login');if(!l)return;l.hidden=false;document.body.classList.add('locked');$('lerr').textContent=msg||'';$('lerr').style.color='var(--crit)';setTimeout(()=>$('lu').focus(),50)}
-function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};try{BILL.loaded=false;BILL.view=null;PHS.loaded=false;PHS.list=[];CORR.loaded=false;CORR.letters=[]}catch(e){}applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
+function signOut(expired){TOKEN='';ME=null;try{localStorage.removeItem('vista_token');localStorage.removeItem('vista_user')}catch(e){}E=[];U=[];PS={};try{BILL.loaded=false;BILL.view=null;PHS.loaded=false;PHS.list=[];CORR.loaded=false;CORR.letters=[];VIS.loaded=false;VIS.list=[]}catch(e){}applyRole();showLogin(expired?'Your session has ended. Please sign in again.':'')}
 $('lform').addEventListener('submit',async e=>{e.preventDefault();const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p){$('lerr').textContent='Enter your login ID and password.';return}
  const b=$('lbtn');b.disabled=true;$('lerr').textContent='Signing in…';$('lerr').style.color='var(--mut)';
  try{const o=await api.login(u,p);TOKEN=o.token;ME=o.user;try{localStorage.setItem('vista_token',TOKEN);localStorage.setItem('vista_user',JSON.stringify(ME))}catch(_){}
@@ -2095,14 +2132,90 @@ function corrForReport(fromD,asOf,mode){if(!mode||mode==='none'||!CORR.loaded)re
    try{await apiFetch('/api/corr/'+t.dataset.crdel,{method:'DELETE'});crSay('Letter deleted (its files moved to Drive trash).');await corrLoad(true)}catch(x){crSay(x.message,true)}}});
 })();
 
+// ================= MY VISITS – admin travel register (3Gi Vista) =================
+const VIS={list:[],purposes:[],modes:[],drive:false,loaded:false,edit:null,files:[],f:{yr:'',pur:'',q:''}};
+const VH=[['travel','Travel'],['stay','Stay'],['food','Food / DA'],['local','Local conveyance'],['other','Other']];
+const VHC={travel:'#c2410c',stay:'#1d4f80',food:'#16803a',local:'#a16207',other:'#6b7280'};
+const vINR=v=>'₹ '+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const vSay=(t,bad)=>{const e=$('vist');if(e){e.textContent=t;e.style.color=bad?'var(--crit)':'#1f7a4f'}};
+const vMon=m=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+async function visLoad(force){if(!TOKEN||!ME||ME.role!=='admin'||(VIS.loaded&&!force)){visDraw();return}
+ try{const o=await apiFetch('/api/visits');VIS.list=(o.visits||[]).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.id<b.id?1:-1);VIS.purposes=o.purposes||[];VIS.modes=o.modes||[];VIS.drive=!!o.drive;VIS.loaded=true;visDraw()}
+ catch(e){const k=$('viskpi');if(k)k.innerHTML=`<div class="bempty">Visits could not be loaded: ${esc(e.message)}</div>`}}
+function visFiltered(){const f=VIS.f,q=f.q.toLowerCase();return VIS.list.filter(v=>(!f.yr||v.date.slice(0,4)===f.yr)&&(!f.pur||v.purpose===f.pur)&&(!q||[v.who,v.from,v.to,v.met,v.notes,v.purpose,v.mode,v.id].join(' ').toLowerCase().includes(q)))}
+function visDraw(){if(!$('visits'))return;const L=visFiltered(),A=VIS.list;
+ const tot=L.reduce((a,v)=>a+v.total,0),days=L.reduce((a,v)=>a+v.days,0),bill=L.filter(v=>v.billable).reduce((a,v)=>a+v.total,0);
+ const m30=new Date(Date.parse(TODAY)-30*864e5).toISOString().slice(0,10),r30=A.filter(v=>v.date>=m30),last=A[0];
+ const k=(l,v,s,c)=>`<div><span>${l}</span><b${c?` class="${c}"`:''}>${v}</b><small>${s||''}</small></div>`;
+ $('viskpi').innerHTML=k('Visits',String(L.length),`${days} day${days===1?'':'s'} travelling / on site`)+k('Total cost',vINR(tot),L.length?`${vINR(tot/L.length)} per visit · ${vINR(days?tot/days:0)} per day`:'no visits yet')+
+  k('Last 30 days',String(r30.length)+' visit'+(r30.length===1?'':'s'),vINR(r30.reduce((a,v)=>a+v.total,0)))+k('Last visit',last?fmt(last.date):'–',last?`${esc(last.purpose)}${last.to?' · '+esc(last.to):''}`:'')+k('Billable to client',vINR(bill),bill?`${L.filter(v=>v.billable).length} visit${L.filter(v=>v.billable).length===1?'':'s'} marked billable`:'none marked');
+ // breakdown by head
+ const H=VH.map(([key,l])=>({key,l,v:L.reduce((a,x)=>a+(+(x.cost||{})[key]||0),0)})).filter(h=>h.v>0);
+ const hb=tot?`<div class="vstack">${H.map(h=>`<i style="width:${(h.v/tot*100).toFixed(2)}%;background:${VHC[h.key]}" title="${h.l}: ${vINR(h.v)}"></i>`).join('')}</div><div class="vleg">${H.map(h=>`<span><i style="background:${VHC[h.key]}"></i>${h.l} <b>${vINR(h.v)}</b> <small>${(h.v/tot*100).toFixed(0)}%</small></span>`).join('')}</div>`:'<p class="note" style="margin:0">Cost split appears once visits are added.</p>';
+ // by month
+ const ms={};L.forEach(v=>{const m=v.date.slice(0,7);(ms[m]=ms[m]||{n:0,d:0,c:0});ms[m].n++;ms[m].d+=v.days;ms[m].c+=v.total});const mk=Object.keys(ms).sort();const mx=Math.max(1,...mk.map(m=>ms[m].c));
+ const mb=mk.length?`<div class="vbars">${mk.map(m=>`<div class="vb"><small>${vINR(ms[m].c).replace('₹ ','₹')}</small><i style="height:${Math.max(3,ms[m].c/mx*120)}px"></i><b>${vMon(m)}</b><small>${ms[m].n} visit${ms[m].n===1?'':'s'} · ${ms[m].d} d</small></div>`).join('')}</div>`:'<p class="note" style="margin:0">Month-wise visits appear once visits are added.</p>';
+ // by purpose
+ const ps={};L.forEach(v=>{(ps[v.purpose]=ps[v.purpose]||{n:0,c:0});ps[v.purpose].n++;ps[v.purpose].c+=v.total});
+ const pt=Object.keys(ps).length?`<table class="bt" style="font-size:14px"><thead><tr><th>Purpose</th><th class="n">Visits</th><th class="n">Cost</th></tr></thead><tbody>${Object.entries(ps).sort((a,b)=>b[1].c-a[1].c).map(([p,o])=>`<tr><td>${esc(p)}</td><td class="n">${o.n}</td><td class="n">${vINR(o.c)}</td></tr>`).join('')}</tbody></table>`:'';
+ $('vissum').innerHTML=`<div class="bcard"><h3 style="margin:0 0 10px">Where the money went</h3>${hb}</div><div class="vsum2"><div class="bcard"><h3 style="margin:0 0 10px">Visits by month</h3>${mb}</div><div class="bcard"><h3 style="margin:0 0 10px">By purpose</h3>${pt||'<p class="note" style="margin:0">–</p>'}</div></div>`;
+ const yrs=[...new Set(A.map(v=>v.date.slice(0,4)))].sort().reverse();const ys=$('visfyr'),yv=ys.value;ys.innerHTML='<option value="">All years</option>'+yrs.map(y=>`<option${y===yv?' selected':''}>${y}</option>`).join('');
+ const pss=$('visfpur'),pv=pss.value;pss.innerHTML='<option value="">All purposes</option>'+VIS.purposes.map(p=>`<option${p===pv?' selected':''}>${esc(p)}</option>`).join('');
+ $('viscount').textContent=`${L.length} of ${A.length} visits`;
+ $('vislist').innerHTML=!A.length?`<div class="bempty">No visits recorded yet. Press <b>+ Add visit</b> to record a trip to site with its costs and bills.</div>`:!L.length?'<div class="bempty">No visits match the filter.</div>':
+ `<table class="bt"><thead><tr><th>Dates</th><th class="n">Days</th><th>Route</th><th>Purpose / work done</th><th>Mode</th>${VH.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">Total</th><th>Bills</th><th></th></tr></thead><tbody>${L.map(v=>`<tr>
+  <td><b>${fmt(v.date)}</b>${v.end&&v.end!==v.date?`<br><small>to ${fmt(v.end)}</small>`:''}<br><small>${v.id}${v.who?' · '+esc(v.who):''}</small></td><td class="n">${v.days}</td>
+  <td>${esc(v.from||'–')} → ${esc(v.to||'–')}</td><td><b>${esc(v.purpose)}</b>${v.billable?' <span class="pill good">Billable</span>':''}${v.met?`<br><small>${esc(trunc(v.met,140))}</small>`:''}${v.notes?`<br><small style="color:var(--mut)">${esc(trunc(v.notes,120))}</small>`:''}</td><td>${esc(v.mode)}</td>
+  ${VH.map(([key])=>`<td class="n">${(v.cost||{})[key]?Number(v.cost[key]).toLocaleString('en-IN'):'–'}</td>`).join('')}<td class="n"><b>${vINR(v.total)}</b></td>
+  <td>${(v.files||[]).map(f=>`<button type="button" class="crfile" data-visfile="${v.id}|${f.fid}" title="${esc(f.name)}">${/pdf$/i.test(f.name)?'PDF':'Bill'} ${f.drive==='saved'?'☁':f.drive==='pending'?'⏳':''}</button>`).join('')||'<small>–</small>'}</td>
+  <td class="bact"><button class="lnk" data-visedit="${v.id}" type="button">Edit</button> <button class="lnk" data-visdel="${v.id}" type="button">Delete</button></td></tr>`).join('')}
+  <tr class="vtot"><td><b>Total</b></td><td class="n"><b>${days}</b></td><td colspan="3"></td>${VH.map(([key])=>`<td class="n"><b>${L.reduce((a,v)=>a+(+(v.cost||{})[key]||0),0).toLocaleString('en-IN')}</b></td>`).join('')}<td class="n"><b>${vINR(tot)}</b></td><td colspan="2"></td></tr></tbody></table>`}
+function visOpen(v){const F=$('visform');F.hidden=false;VIS.edit=v?v.id:null;VIS.files=[];
+ $('vispur').innerHTML=VIS.purposes.map(p=>`<option>${esc(p)}</option>`).join('');$('vismode').innerHTML=VIS.modes.map(p=>`<option>${esc(p)}</option>`).join('');
+ const prev=VIS.list[0]||{};const d=v||{date:TODAY,end:TODAY,who:(ME&&ME.name)||'',from:prev.from||'',to:prev.to||'CSTARI site, Salt Lake, Kolkata',purpose:'Site inspection',mode:prev.mode||'Flight',cost:{},met:'',notes:'',billable:false,files:[]};
+ $('visd1').value=d.date;$('visd2').value=d.end||d.date;$('viswho').value=d.who||'';$('visfrom').value=d.from||'';$('visto').value=d.to||'';$('vispur').value=d.purpose;$('vismode').value=d.mode;
+ VH.forEach(([key])=>{$('visc_'+key).value=(d.cost||{})[key]||''});$('vismet').value=d.met||'';$('visnotes').value=d.notes||'';$('visbill').checked=!!d.billable;
+ $('visfiles').innerHTML=(d.files||[]).map(f=>`<span class="crchip">${esc(f.name)} <button type="button" class="lnk" data-visfdel="${d.id}|${f.fid}" aria-label="Remove bill">✕</button></span>`).join('');$('visnew').innerHTML='';
+ $('vishd').textContent=v?`Edit visit ${v.id} · ${fmt(v.date)}`:'Add a visit';visTot();F.scrollIntoView({behavior:'smooth',block:'start'})}
+function visTot(){const t=VH.reduce((a,[key])=>a+(+$('visc_'+key).value||0),0);const d1=$('visd1').value,d2=$('visd2').value||d1;const n=d1?Math.max(1,Math.round((Date.parse(d2)-Date.parse(d1))/864e5)+1):0;$('vistot').innerHTML=`Total <b>${vINR(t)}</b>${n?` · ${n} day${n===1?'':'s'}`:''}`}
+async function visSave(){const b={date:$('visd1').value,end:$('visd2').value||$('visd1').value,who:$('viswho').value.trim(),from:$('visfrom').value.trim(),to:$('visto').value.trim(),purpose:$('vispur').value,mode:$('vismode').value,cost:{},met:$('vismet').value.trim(),notes:$('visnotes').value.trim(),billable:$('visbill').checked};
+ VH.forEach(([key])=>b.cost[key]=+$('visc_'+key).value||0);
+ if(!b.date){vSay('Enter the visit date.',true);return}if(b.end<b.date){vSay('The return date is before the start date.',true);return}
+ const id=VIS.edit||('V'+String(Math.max(0,...VIS.list.map(v=>+v.id.slice(1)||0))+1).padStart(4,'0'));
+ $('vissave').disabled=true;try{vSay('Saving…');await apiFetch('/api/visits/'+id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+  for(let i=0;i<VIS.files.length;i++){const f=VIS.files[i];vSay(`Uploading bill ${i+1} of ${VIS.files.length}: ${f.name}…`);const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+   await apiFetch('/api/visits/'+id+'/file',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:f.name,mime:f.type,b64})})}
+  $('visform').hidden=true;VIS.edit=null;VIS.files=[];await visLoad(true);vSay(`Visit ${id} saved.`)}catch(e){vSay('Could not save: '+e.message,true)}finally{$('vissave').disabled=false}}
+async function visFile(id,fid){const v=VIS.list.find(x=>x.id===id),f=v&&(v.files||[]).find(x=>x.fid===fid);try{const r=await fetch(`/api/visits/file/${id}/${fid}`,{headers:authH()});if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(e){if(f&&f.driveUrl)window.open(f.driveUrl,'_blank');else vSay('The bill could not be opened.',true)}}
+function visXl(){if(!window.XLSX)return;const L=visFiltered();const r=[['Visit','From date','To date','Days','Traveller','From','To','Purpose','Mode',...VH.map(h=>h[1]+' (₹)'),'Total (₹)','Billable','Met / work done','Notes','Bills']];
+ L.slice().reverse().forEach(v=>r.push([v.id,v.date,v.end,v.days,v.who,v.from,v.to,v.purpose,v.mode,...VH.map(([key])=>+(v.cost||{})[key]||0),v.total,v.billable?'Yes':'No',v.met,v.notes,(v.files||[]).map(f=>f.driveUrl||f.name).join('\n')]));
+ r.push(['Total','','',L.reduce((a,v)=>a+v.days,0),'','','','','',...VH.map(([key])=>L.reduce((a,v)=>a+(+(v.cost||{})[key]||0),0)),L.reduce((a,v)=>a+v.total,0)]);
+ const ws=XLSX.utils.aoa_to_sheet(r);ws['!cols']=[7,11,11,6,16,16,22,20,10,10,10,10,12,10,11,8,40,30,30].map(w=>({wch:w}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Visits');
+ const ms={};L.forEach(v=>{const m=v.date.slice(0,7);(ms[m]=ms[m]||[0,0,0]);ms[m][0]++;ms[m][1]+=v.days;ms[m][2]+=v.total});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Month','Visits','Days','Cost (₹)'],...Object.keys(ms).sort().map(m=>[vMon(m),...ms[m]])]),'By month');
+ XLSX.writeFile(wb,`CSTARI_visits_${TODAY}.xlsx`)}
+(function(){const S=$('visits');if(!S)return;
+ $('visadd').addEventListener('click',()=>visOpen(null));$('viscancel').addEventListener('click',()=>{$('visform').hidden=true;VIS.edit=null});$('vissave').addEventListener('click',visSave);$('visxl').addEventListener('click',visXl);
+ ['visd1','visd2',...VH.map(h=>'visc_'+h[0])].forEach(k=>$(k).addEventListener('input',visTot));
+ $('visd1').addEventListener('change',()=>{if(!$('visd2').value||$('visd2').value<$('visd1').value)$('visd2').value=$('visd1').value;visTot()});
+ $('visfadd').addEventListener('click',()=>$('visfin').click());
+ $('visfin').addEventListener('change',e=>{for(const f of e.target.files){if(f.size>10*1048576){vSay(f.name+' is over 10 MB.',true);continue}VIS.files.push(f)}e.target.value='';$('visnew').innerHTML=VIS.files.map((f,i)=>`<span class="crchip new">${esc(f.name)} <button type="button" class="lnk" data-visnrm="${i}" aria-label="Remove">✕</button></span>`).join('')});
+ S.addEventListener('click',async e=>{const t=e.target.closest('[data-visedit],[data-visdel],[data-visfile],[data-visfdel],[data-visnrm]');if(!t)return;e.preventDefault();
+  if(t.dataset.visedit)visOpen(VIS.list.find(v=>v.id===t.dataset.visedit));
+  else if(t.dataset.visfile){const [i,f]=t.dataset.visfile.split('|');visFile(i,f)}
+  else if(t.dataset.visnrm!==undefined){VIS.files.splice(+t.dataset.visnrm,1);t.parentElement.remove()}
+  else if(t.dataset.visfdel){const [i,f]=t.dataset.visfdel.split('|');try{await apiFetch(`/api/visits/${i}/file/${f}`,{method:"DELETE"});t.parentElement.remove();visLoad(true)}catch(x){vSay(x.message,true)}}
+  else if(t.dataset.visdel){const v=VIS.list.find(x=>x.id===t.dataset.visdel);if(!window.confirm(`Delete visit ${v.id} on ${fmt(v.date)} (${vINR(v.total)})? Its bills are moved to the Drive bin.`))return;try{await apiFetch('/api/visits/'+v.id,{method:'DELETE'});await visLoad(true);vSay(`Visit ${v.id} deleted.`)}catch(x){vSay(x.message,true)}}});
+ ['visfyr','visfpur'].forEach(k=>$(k).addEventListener('change',()=>{VIS.f.yr=$('visfyr').value;VIS.f.pur=$('visfpur').value;visDraw()}));
+ $('visfq').addEventListener('input',()=>{VIS.f.q=$('visfq').value;visDraw()})})();
+
 
 // ================= PAGES (one section per tab) =================
 (()=>{const g=$('gantt');if(g&&!$('ganttpg')){const sec=document.createElement('section');sec.className='band';sec.id='ganttpg';const inn=document.createElement('div');inn.className='in';sec.appendChild(inn);$('dash').after(sec);inn.appendChild(g);g.querySelector('h2')&&(g.querySelector('h2').style.marginTop='0')}})();
-const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',corr:'corr',editor:'editor',users:'users'};
+const PAGES={dash:'dash',gantt:'ganttpg',model:'model',reports:'reports',entry:'entry',forecast:'forecast',milestones:'milestones',register:'register',corr:'corr',visits:'visits',editor:'editor',users:'users'};
 function showPage(h,scroll){let key=PAGES[h]?h:'dash';if(window.pageAllowed&&!window.pageAllowed(key))key='dash';const sid=PAGES[key];Object.values(PAGES).forEach(id=>{const el=$(id);if(!el)return;el.classList.toggle('pgoff',id!==sid);el.classList.toggle('pgon',id===sid)});
  document.querySelectorAll('nav.sec a[href^="#"]').forEach(a=>{const on=a.getAttribute('href')==='#'+key&&!a.classList.contains('xl');a.classList.toggle('cur',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(scroll!==false)window.scrollTo({top:0,behavior:'instant'});
- requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}else if(key==='billing'){billLoad()}else if(key==='corr'){corrLoad()}}catch(e){}});
+ requestAnimationFrame(()=>{try{if(key==='gantt'){drawG();drawS()}else if(key==='dash'){drawBuilding()}else if(key==='forecast'){drawFC()}else if(key==='model'&&window.MDREADY){mdShow()}else if(key==='users'){loadUsers()}else if(key==='billing'){billLoad()}else if(key==='corr'){corrLoad()}else if(key==='visits'){visLoad()}}catch(e){}});
  const t=document.title.split(' · ')[0];const lbl=document.querySelector(`nav.sec a[href="#${key}"]:not(.xl)`);document.title=t+(lbl&&key!=='dash'?' · '+lbl.textContent:'')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.getAttribute('href').slice(1);if(!PAGES[h])return;e.preventDefault();if(location.hash!=='#'+h){try{history.pushState(null,'','#'+h)}catch(_){} }showPage(h)});
 window.addEventListener('popstate',()=>showPage(location.hash.slice(1)));window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));

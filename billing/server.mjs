@@ -19,7 +19,7 @@ const CR = path.join(DIR, 'corr');
 fs.mkdirSync(CR, { recursive: true });
 fs.mkdirSync(PH, { recursive: true });
 
-const EMPTY = () => ({ boq: { items: [], settings: {}, updatedAt: null, by: '' }, mb: {}, bills: {}, photos: {}, corr: {} });
+const EMPTY = () => ({ boq: { items: [], settings: {}, updatedAt: null, by: '' }, mb: {}, bills: {}, photos: {}, corr: {}, visits: {} });
 let DB = EMPTY();
 try { DB = { ...EMPTY(), ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { /* first run */ }
 
@@ -141,6 +141,21 @@ async function driveSync() {
         }
         if (v.rowDirty) { await gas('corr_row', { id, meta: corrMeta(id, v) }); v.rowDirty = false; save('drive', `Letter ${id} listed in the sheet`); }
       } catch (e) { v.driveErr = String(e.message || e).slice(0, 200); console.error('drive corr', id, v.driveErr); }
+    }
+    for (const [id, v] of Object.entries(DB.visits || {})) {
+      try {
+        for (const f of v.files || []) {
+          if (f.driveId) continue;
+          const fp = path.join(VS, id, f.fid); if (!fs.existsSync(fp)) continue;
+          const o = await gas('visit_put', { id, folder: [(v.date || '').slice(0, 7)], name: f.name, mime: f.mime, b64: fs.readFileSync(fp).toString('base64'), meta: visitMeta(id, v) });
+          f.driveId = o.fileId; f.driveUrl = o.url; v.rowDirty = true; save('drive', `Visit ${id} bill ${f.name} saved to Google Drive`);
+        }
+        if (v.rowDirty) { await gas('visit_row', { id, meta: visitMeta(id, v) }); v.rowDirty = false; save('drive', `Visit ${id} listed in the sheet`); }
+      } catch (e) { v.driveErr = String(e.message || e).slice(0, 200); console.error('drive visit', id, v.driveErr); }
+    }
+    DB.visitTrash = DB.visitTrash || [];
+    for (const t of DB.visitTrash.slice()) {
+      try { await gas('visit_del', t); DB.visitTrash = DB.visitTrash.filter((x) => x !== t); save('drive', `Visit ${t.id} removed in Drive`); } catch (e) { console.error('drive visit del', t.id, e.message); }
     }
     DB.corrTrash = DB.corrTrash || [];
     for (const t of DB.corrTrash.slice()) {
@@ -278,6 +293,76 @@ const CATS = ['Hindrance / delay', 'Extension of time', 'Claim', 'Drawing / appr
 const PARTY = { client: 'Client (CPWD)', vendor: 'Vendor / subcontractor', other: 'Other' };
 const corrFolder = (v) => [v.party === 'client' ? 'Client (CPWD)' : v.party === 'vendor' ? 'Vendors & subcontractors' : 'Others', v.dir === 'in' ? 'Received' : 'Sent', String(v.date || '').slice(0, 7)];
 const corrMeta = (id, v) => ({ id, dir: v.dir === 'in' ? 'Received' : 'Sent', party: PARTY[v.party] || v.party, name: v.name, ref: v.ref, date: v.date, subject: v.subject, cat: v.cat, acts: (v.acts || []).join(', '), replyNeeded: !!v.replyNeeded, replyBy: v.replyBy || '', replyTo: v.replyTo || '', closed: !!v.closed, days: v.days || 0, amount: v.amount || 0, by: v.by, at: v.at, files: (v.files || []).map((f) => f.driveUrl || '').filter(Boolean) });
+// ---------- admin travel / site-visit register (admin only)
+const VS = path.join(DIR, 'visits'); fs.mkdirSync(VS, { recursive: true });
+const VID = /^V\d{4,6}$/;
+const VPUR = ['Site inspection', 'Client meeting (CPWD)', 'Progress review', 'Billing / measurement', 'Vendor meeting', 'Handing over / testing', 'Other'];
+const VMODE = ['Flight', 'Train', 'Bus', 'Own car', 'Taxi / cab', 'Other'];
+const VHEAD = ['travel', 'stay', 'food', 'local', 'other'];
+function cleanVisit(b) {
+  const c = {}; VHEAD.forEach((k) => { c[k] = num(b?.cost?.[k], 0, 1e8); });
+  const date = dt(b?.date); let end = dt(b?.end); if (!end || end < date) end = date;
+  return { date, end, who: str(b?.who, 80), from: str(b?.from, 80), to: str(b?.to, 80), purpose: VPUR.includes(b?.purpose) ? b.purpose : 'Site inspection', mode: VMODE.includes(b?.mode) ? b.mode : 'Flight', cost: c, met: str(b?.met, 200), notes: str(b?.notes, 1500), billable: !!b?.billable };
+}
+const vTotal = (v) => VHEAD.reduce((a, k) => a + (+(v.cost || {})[k] || 0), 0);
+const vDays = (v) => Math.round((Date.parse(v.end || v.date) - Date.parse(v.date)) / 864e5) + 1;
+function visitMeta(id, v) { return { date: v.date, end: v.end, days: vDays(v), who: v.who, from: v.from, to: v.to, purpose: v.purpose, mode: v.mode, ...v.cost, total: vTotal(v), met: v.met, notes: v.notes, billable: v.billable, by: v.by, files: (v.files || []).filter((f) => f.driveUrl).map((f) => f.driveUrl).join('\n') }; }
+async function visits(req, res, p, u, body, me) {
+  if (me.role !== 'admin') return send(res, 403, { error: 'Visit details are for the admin only' });
+  DB.visits = DB.visits || {};
+  const name = me.name || me.id;
+  const pub = (id, v) => ({ id, ...v, days: vDays(v), total: vTotal(v), files: (v.files || []).map((f) => ({ fid: f.fid, name: f.name, mime: f.mime, size: f.size, drive: f.driveId ? 'saved' : driveOn() ? 'pending' : 'off', driveUrl: f.driveUrl || '' })), driveErr: undefined, rowDirty: undefined });
+  if (!p.length && req.method === 'GET') return send(res, 200, { visits: Object.entries(DB.visits).map(([id, v]) => pub(id, v)), purposes: VPUR, modes: VMODE, drive: driveOn() });
+  if (p[0] === 'file' && req.method === 'GET') {
+    const v = DB.visits[p[1]], f = v && (v.files || []).find((x) => x.fid === p[2]);
+    if (!f) return send(res, 404, { error: 'Not found' });
+    const fp = path.join(VS, p[1], f.fid);
+    if (!fs.existsSync(fp)) return send(res, 404, { error: 'File not available here – open it from Google Drive' });
+    res.writeHead(200, { 'content-type': f.mime || 'application/octet-stream', 'content-disposition': `inline; filename="${encodeURIComponent(f.name)}"`, 'cache-control': 'private, max-age=3600' });
+    return fs.createReadStream(fp).pipe(res);
+  }
+  const id = p[0];
+  if (!VID.test(id || '')) return send(res, 400, { error: 'Bad visit id' });
+  const old = DB.visits[id];
+  if (p[1] === 'file' && req.method === 'POST') {
+    if (!old) return send(res, 404, { error: 'Save the visit first' });
+    if ((old.files || []).length >= 15) return send(res, 400, { error: 'Up to 15 bills per visit' });
+    const buf = Buffer.from(String(body.b64 || ''), 'base64');
+    if (buf.length < 10 || buf.length > 11_000_000) return send(res, 400, { error: 'Each file must be under 10 MB' });
+    const ext = (String(body.name || '').match(/\.([a-z0-9]{1,5})$/i) || [, 'pdf'])[1].toLowerCase();
+    if (!['pdf', 'jpg', 'jpeg', 'png', 'heic', 'webp', 'doc', 'docx', 'xls', 'xlsx'].includes(ext)) return send(res, 400, { error: 'Allowed: PDF, photos, Word or Excel' });
+    const fid = 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '.' + ext;
+    fs.mkdirSync(path.join(VS, id), { recursive: true }); fs.writeFileSync(path.join(VS, id, fid), buf);
+    old.files = old.files || []; old.files.push({ fid, name: str(body.name, 140) || fid, mime: str(body.mime, 80) || 'application/octet-stream', size: buf.length, at: new Date().toISOString() });
+    save(me.id, `Visit ${id} bill added`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true, visit: pub(id, old) });
+  }
+  if (p[1] === 'file' && req.method === 'DELETE') {
+    if (!old) return send(res, 200, { ok: true });
+    const f = (old.files || []).find((x) => x.fid === p[2]); if (!f) return send(res, 200, { ok: true });
+    old.files = old.files.filter((x) => x !== f); try { fs.renameSync(path.join(VS, id, f.fid), path.join(VS, id, 'deleted-' + f.fid)); } catch {}
+    if (f.driveId) { DB.visitTrash = DB.visitTrash || []; DB.visitTrash.push({ id, fileId: f.driveId, by: name }); }
+    old.rowDirty = true; save(me.id, `Visit ${id} bill removed`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true });
+  }
+  if (req.method === 'PUT') {
+    const c = cleanVisit(body);
+    if (!c.date) return send(res, 400, { error: 'Enter the visit date' });
+    DB.visits[id] = { ...(old || {}), ...c, files: old?.files || [], by: old?.by || name, at: old?.at || new Date().toISOString(), editedAt: old ? new Date().toISOString() : undefined, rowDirty: true };
+    save(me.id, `Visit ${id} ${old ? 'updated' : 'recorded'} · ${c.date} ${c.purpose}`);
+    if (driveOn()) setTimeout(driveSync, 1500);
+    return send(res, 200, { ok: true, visit: pub(id, DB.visits[id]) });
+  }
+  if (req.method === 'DELETE') {
+    if (!old) return send(res, 200, { ok: true });
+    DB.visitTrash = DB.visitTrash || [];
+    for (const f of old.files || []) if (f.driveId) DB.visitTrash.push({ id, fileId: f.driveId, by: name });
+    DB.visitTrash.push({ id, row: true, by: name });
+    delete DB.visits[id]; save(me.id, `Visit ${id} deleted`); if (driveOn()) driveSync();
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 405, { error: 'Method not allowed' });
+}
 function cleanCorr(b) {
   return {
     dir: b?.dir === 'out' ? 'out' : 'in', party: ['client', 'vendor', 'other'].includes(b?.party) ? b.party : 'client', name: str(b?.name, 160), ref: str(b?.ref, 80),
@@ -352,8 +437,8 @@ async function corr(req, res, p, u, body, me) {
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
-    const isPhoto = u.pathname.startsWith('/api/photos'), isCorr = u.pathname.startsWith('/api/corr');
-    const p = u.pathname.replace(/^\/api\/(bill|photos|corr)\/?/, '').split('/').filter(Boolean);
+    const isPhoto = u.pathname.startsWith('/api/photos'), isCorr = u.pathname.startsWith('/api/corr'), isVisit = u.pathname.startsWith('/api/visits');
+    const p = u.pathname.replace(/^\/api\/(bill|photos|corr|visits)\/?/, '').split('/').filter(Boolean);
     if (p[0] === 'health') return send(res, 200, { ok: true });
     if (isPhoto && p[0] === 'vs' && req.method === 'GET') {
       const id = p[1], v = DB.photos[id], e = Number(u.searchParams.get('e') || 0), sg = u.searchParams.get('s') || '';
@@ -385,7 +470,7 @@ http.createServer(async (req, res) => {
     }
     let body = {};
     if (req.method === 'PUT' || req.method === 'POST') {
-      const LIM = isCorr ? 16_000_000 : isPhoto ? 6_000_000 : 1_500_000;
+      const LIM = isCorr || isVisit ? 16_000_000 : isPhoto ? 6_000_000 : 1_500_000;
       let raw = ''; for await (const c of req) { raw += c; if (raw.length > LIM) return send(res, 413, { error: 'Too large' }); }
       try { body = raw ? JSON.parse(raw) : {}; } catch { return send(res, 400, { error: 'Invalid JSON' }); }
     }
@@ -393,6 +478,7 @@ http.createServer(async (req, res) => {
     const deny = (k) => !CAN[k].includes(role);
     if (isPhoto) return photos(req, res, p, u, body, me);
     if (isCorr) return corr(req, res, p, u, body, me);
+    if (isVisit) return visits(req, res, p, u, body, me);
 
     if (p[0] === 'all' && req.method === 'GET') {
       const out = { boq: DB.boq, mb: Object.entries(DB.mb).map(([id, v]) => ({ id, ...v })), bills: Object.entries(DB.bills).map(([id, v]) => ({ id, ...v })) };

@@ -45,7 +45,7 @@ conf = f'''server {{
     proxy_buffering off;
     proxy_read_timeout 600s;
   }}
-  location ~ ^/api/(bill|photos|corr)(/|$) {{
+  location ~ ^/api/(bill|photos|corr|visits)(/|$) {{
     set $bill 3gi-vista-billing;
     proxy_pass http://$bill:8090;
     proxy_http_version 1.1;
